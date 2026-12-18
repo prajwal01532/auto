@@ -1,0 +1,10 @@
+export const ROLES = ['traveler', 'garage', 'admin'];
+export const VEHICLE_TYPES = ['bike', 'car', 'suv', 'ev', 'truck'];
+export const SOS_ISSUES = ['flat_tire', 'dead_battery', 'engine_trouble', 'overheating', 'towing', 'out_of_fuel', 'other'];
+export const DOORSTEP_SERVICES = ['periodic_servicing', 'minor_repair', 'battery_tire', 'pre_trip_audit'];
+export const SPECIALIZATIONS = ['two_wheeler', 'four_wheeler', 'ev', 'towing'];
+export const KYC_STATUS = ['pending', 'verified', 'rejected', 'suspended'];
+export const REQUEST_STATUS = ['open', 'assigned', 'en_route', 'in_progress', 'invoiced', 'completed', 'cancelled', 'expired'];
+export const ACTIVE_STATUSES = ['open', 'assigned', 'en_route', 'in_progress', 'invoiced'];
+export const REMINDER_TYPES = ['bluebook', 'pollution', 'servicing', 'insurance', 'custom'];
+export const PAYMENT_METHODS = ['esewa', 'khalti', 'fonepay', 'cash'];
