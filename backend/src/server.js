@@ -10,6 +10,13 @@ async function start() {
   await Settings.get(); // ensure defaults exist
   const server = http.createServer(app);
   initSockets(server, corsOrigin);
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Port ${env.port} is already in use — another backend is probably running. Stop it (lsof -i :${env.port}) or change PORT in .env.`);
+      process.exit(1);
+    }
+    throw err;
+  });
   server.listen(env.port, () => console.log(`Sahayog Auto API on :${env.port}${env.apiPrefix} (${env.nodeEnv})`));
 }
 
