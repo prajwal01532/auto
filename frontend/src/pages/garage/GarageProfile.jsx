@@ -1,18 +1,19 @@
+import { FileText, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import MapView from '../../components/MapView';
+import LocationPicker from '../../components/LocationPicker';
 import { StatusBadge } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
-import { useGeolocation } from '../../hooks/useGeolocation';
+import { kmBetween } from '../../lib/format';
 import api from '../../lib/api';
 import { HIGHWAYS, SPECIALIZATIONS } from '../../lib/constants';
 
 const DocLink = ({ file, label }) =>
   file?.url ? (
     <a href={file.url} target="_blank" rel="noreferrer">
-      {/\.pdf$/i.test(file.url) ? <div className="doc">📄 {label}</div> : <img src={file.url} alt={label} />}
+      {/\.pdf$/i.test(file.url) ? <div className="doc"><FileText size={16} />&nbsp;{label}</div> : <img src={file.url} alt={label} />}
     </a>
   ) : null;
 
@@ -20,7 +21,6 @@ export default function GarageProfile() {
   const { garage, setGarage, user } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { position } = useGeolocation();
   const isNew = !garage;
   const canResubmit = isNew || ['rejected', 'suspended'].includes(garage?.kycStatus) || !garage?.documents?.citizenship;
   const [form, setForm] = useState({
@@ -28,6 +28,8 @@ export default function GarageProfile() {
     citizenshipNumber: '', panVatNumber: '', baseInspectionRate: 300, specializations: [],
   });
   const [pin, setPin] = useState(null);
+  const [mapsLink, setMapsLink] = useState('');
+  const [confirmed, setConfirmed] = useState(!isNew);
   const [files, setFiles] = useState({ citizenship: null, panVat: null, storefront: [] });
   const [busy, setBusy] = useState(false);
 
@@ -38,27 +40,30 @@ export default function GarageProfile() {
         citizenshipNumber: garage.citizenshipNumber || '', panVatNumber: garage.panVatNumber || '', baseInspectionRate: garage.baseInspectionRate, specializations: garage.specializations || [],
       });
       setPin({ lat: garage.location.coordinates[1], lng: garage.location.coordinates[0] });
+      setMapsLink(garage.mapsLink || '');
     }
   }, [garage]);
-  useEffect(() => { if (!pin && position) setPin(position); }, [position, pin]);
+  const savedPin = garage ? { lat: garage.location.coordinates[1], lng: garage.location.coordinates[0] } : null;
+  const movedKm = savedPin && pin ? kmBetween(savedPin, pin) : 0;
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const toggleSpec = (s) => setForm({ ...form, specializations: form.specializations.includes(s) ? form.specializations.filter((x) => x !== s) : [...form.specializations, s] });
 
   const submitKyc = async (e) => {
     e.preventDefault();
-    if (!pin) return toast.error('Drop your storefront GPS pin on the map');
+    if (!pin) return toast.error('Pin your garage on the map');
+    if (!confirmed) return toast.error('Confirm the pin is at your garage');
     if (!form.specializations.length) return toast.error('Choose at least one specialization');
     setBusy(true);
     try {
       const fd = new FormData();
-      Object.entries({ ...form, specializations: form.specializations.join(','), lat: pin.lat, lng: pin.lng }).forEach(([k, v]) => fd.append(k, v));
+      Object.entries({ ...form, specializations: form.specializations.join(','), lat: pin.lat, lng: pin.lng, mapsLink }).forEach(([k, v]) => fd.append(k, v));
       if (files.citizenship) fd.append('citizenship', files.citizenship);
       if (files.panVat) fd.append('panVat', files.panVat);
       files.storefront.forEach((f) => fd.append('storefront', f));
       const res = await api.post('/garages/register', fd, { timeout: 120000 });
       setGarage(res.garage);
-      toast.success('KYC submitted! Our team will verify your documents.');
+      toast.success('KYC submitted. Our team will verify your documents.');
       navigate('/garage');
     } catch (err) {
       toast.error(err.message);
@@ -69,12 +74,13 @@ export default function GarageProfile() {
 
   const saveProfile = async (e) => {
     e.preventDefault();
+    if (garage.kycStatus === 'verified' && movedKm >= 0.3 && !window.confirm(`You moved your garage pin ${movedKm.toFixed(1)} km. Your garage will go offline until our team re-verifies the new location. Continue?`)) return;
     setBusy(true);
     try {
       const { name, phone, address, highway, baseInspectionRate, specializations } = form;
-      const res = await api.patch('/garages/me', { name, phone, address, highway, baseInspectionRate: Number(baseInspectionRate), specializations, ...(pin && { lat: pin.lat, lng: pin.lng }) });
+      const res = await api.patch('/garages/me', { name, phone, address, highway, baseInspectionRate: Number(baseInspectionRate), specializations, mapsLink, ...(pin && { lat: pin.lat, lng: pin.lng }) });
       setGarage(res.garage);
-      toast.success('Profile updated');
+      toast.success(res.garage.kycStatus === 'pending' && garage.kycStatus === 'verified' ? 'Saved. New location sent for re-verification.' : 'Profile updated');
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -116,11 +122,19 @@ export default function GarageProfile() {
               </div>
             </div>
           </div>
-          <div className="card">
-            <h3>📍 Storefront GPS pin</h3>
-            <p className="muted">Tap the map at your exact workshop entrance.</p>
-            <MapView center={pin || { lat: 27.7172, lng: 85.324 }} zoom={15} follow={false} onPick={setPin} markers={pin ? [{ id: 'g', ...pin, icon: 'garage', popup: form.name || 'Your garage' }] : []} />
-            {pin && <small>{pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}</small>}
+          <div className="card stack">
+            <div>
+              <h3 className="ic"><MapPin size={18} />Exact garage location</h3>
+              <p className="muted" style={{ margin: 0 }}>Pin where the <b>garage</b> is, not where you live. Travelers are matched and charged by this distance, and our team checks it before approval.</p>
+            </div>
+            <LocationPicker pin={pin} onPin={setPin} mapsLink={mapsLink} onMapsLink={setMapsLink} label={form.name || 'Your garage'} />
+            {canResubmit && (
+              <label className="row nowrap" style={{ gap: 8, alignItems: 'flex-start' }}>
+                <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} style={{ marginTop: 3 }} />
+                <span>I confirm this pin is exactly at my garage entrance.</span>
+              </label>
+            )}
+            {!canResubmit && garage?.kycStatus === 'verified' && movedKm >= 0.3 && <div className="banner warn">Moving the pin {movedKm.toFixed(1)} km sends your garage for re-verification.</div>}
           </div>
         </div>
 

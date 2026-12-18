@@ -6,13 +6,21 @@ import Offer from '../models/Offer.js';
 import ServiceRequest from '../models/ServiceRequest.js';
 import Settings from '../models/Settings.js';
 import Vehicle from '../models/Vehicle.js';
-import { broadcastRequest, notifyRequestUpdate } from '../services/dispatch.js';
+import { broadcastRequest, nearestGarageKm, notifyRequestUpdate } from '../services/dispatch.js';
 import { emitTo, rooms } from '../services/realtime.js';
 import { ApiError } from '../utils/ApiError.js';
 import { randomDigits, roundMoney } from '../utils/codes.js';
 import { haversineKm, point } from '../utils/geo.js';
 
 const SOS_TTL_MS = 2 * 60 * 60 * 1000; // open SOS requests expire after 2h without acceptance
+const UNPAID_TTL_MS = 30 * 60 * 1000; // requests expire if the advance is not paid within 30 min
+const MIN_ADVANCE = 10; // smallest wallet transfer; a garage 300 m away costs Rs 30, never less than Rs 10
+
+/** Advance = exact distance to the nearest garage × per-km rate (no 1 km minimum). */
+function advanceQuote(distanceKm, settings) {
+  const km = Math.round(distanceKm * 10) / 10;
+  return { distanceKm: km, perKmRate: settings.perKmRate, amount: Math.max(MIN_ADVANCE, Math.round(km * settings.perKmRate)) };
+}
 
 const baseRequest = {
   lat: z.coerce.number().min(-90).max(90),
@@ -34,14 +42,17 @@ export const doorstepSchema = z.object({
 export const offerSchema = z.object({
   etaMinutes: z.coerce.number().int().min(1).max(24 * 60),
   baseInspectionRate: z.coerce.number().min(0).max(100000).optional(),
+  repairMin: z.coerce.number().min(0).max(1000000),
+  repairMax: z.coerce.number().min(0).max(1000000),
   note: z.string().trim().max(300).optional(),
-});
+}).refine((o) => o.repairMax >= o.repairMin, { message: 'The estimate max must be at least the min', path: ['repairMax'] });
 export const otpSchema = z.object({ otp: z.string().regex(/^\d{4}$/) });
 export const invoiceSchema = z.object({
   items: z
     .array(
       z.object({
-        description: z.string().trim().min(1).max(120),
+        rateItemId: z.string().optional(), // line taken from the garage's price list
+        description: z.string().trim().max(120).optional().default(''),
         kind: z.enum(['part', 'labor', 'other']).default('other'),
         qty: z.coerce.number().min(0.01).max(1000).default(1),
         unitPrice: z.coerce.number().min(0).max(1000000),
@@ -77,7 +88,9 @@ function clampRadius(settings, value, fallback) {
 
 /** Loads a request and checks the caller is its traveler, its garage, or an admin. */
 async function loadAccessible(req, { withOtp = false } = {}) {
-  const q = ServiceRequest.findById(req.params.id).populate('garage', 'name phone rating ratingCount location baseInspectionRate');
+  const q = ServiceRequest.findById(req.params.id)
+    .populate('garage', 'name phone address rating ratingCount location baseInspectionRate')
+    .populate('acceptedOffer', 'etaMinutes distanceKm estimateTotal repairMin repairMax');
   if (withOtp) q.select('+arrivalOtp');
   const doc = await q;
   if (!doc) throw ApiError.notFound('Request not found');
@@ -94,6 +107,10 @@ async function loadAccessible(req, { withOtp = false } = {}) {
 }
 
 async function expireStale() {
+  await ServiceRequest.updateMany(
+    { status: 'awaiting_payment', createdAt: { $lt: new Date(Date.now() - UNPAID_TTL_MS) } },
+    { status: 'expired', $push: { timeline: { status: 'expired', at: new Date(), note: 'Advance payment not completed in time' } } }
+  );
   const cutoff = new Date(Date.now() - SOS_TTL_MS);
   await ServiceRequest.updateMany(
     { kind: 'sos', status: 'open', createdAt: { $lt: cutoff } },
@@ -107,7 +124,19 @@ export async function createRequest(kind, user, body, files, source = 'app') {
     const active = await ServiceRequest.exists({ traveler: user._id, kind: 'sos', status: { $in: ACTIVE_STATUSES } });
     if (active) throw ApiError.conflict('You already have an active SOS request');
   }
-  const [vehicle, media] = await Promise.all([resolveVehicle(user._id, body), uploadMedia(files, user._id)]);
+  const vehicle = await resolveVehicle(user._id, body);
+  const radiusKm = clampRadius(settings, body.radiusKm, kind === 'doorstep' ? 15 : settings.defaultRadiusKm);
+  const location = point(body.lng, body.lat);
+
+  // App requests are charged an advance (travel fee, per km to the nearest garage) before any garage is alerted.
+  let advance;
+  if (source === 'app') {
+    const distanceKm = await nearestGarageKm({ kind, location, radiusKm, vehicle, issueType: body.issueType });
+    if (distanceKm == null) throw ApiError.badRequest(`No verified garage is available within ${radiusKm} km. Try a wider search radius.`);
+    advance = { ...advanceQuote(distanceKm, settings), status: 'unpaid' };
+  }
+
+  const media = await uploadMedia(files, user._id);
   const request = new ServiceRequest({
     kind,
     source,
@@ -119,14 +148,40 @@ export async function createRequest(kind, user, body, files, source = 'app') {
     scheduledAt: kind === 'doorstep' ? body.scheduledAt : undefined,
     description: body.description || '',
     landmark: body.landmark || '',
-    location: point(body.lng, body.lat),
-    radiusKm: clampRadius(settings, body.radiusKm, kind === 'doorstep' ? 15 : settings.defaultRadiusKm),
+    location,
+    radiusKm,
+    ...(advance ? { advance } : {}),
     ...media,
   });
+  if (advance) {
+    request.setStatus('awaiting_payment', 'Waiting for advance payment');
+    await request.save();
+    return { request, notifiedGarages: 0, advance };
+  }
   request.setStatus('open', source === 'sms' ? 'Received via offline SMS SOS' : undefined);
   await request.save();
   const notifiedGarages = await broadcastRequest(request);
   return { request, notifiedGarages };
+}
+
+export const quoteSchema = z.object({
+  kind: z.enum(['sos', 'doorstep']).default('sos'),
+  lat: baseRequest.lat,
+  lng: baseRequest.lng,
+  radiusKm: baseRequest.radiusKm,
+  vehicleId: z.string().optional(),
+  issueType: z.enum(SOS_ISSUES).optional(),
+});
+
+/** Tells the traveler, before they commit, whether a garage can reach them and what the advance will be. */
+export async function quote(req, res) {
+  const { kind, lat, lng, radiusKm, vehicleId, issueType } = req.validated;
+  const settings = await Settings.get();
+  const vehicle = await resolveVehicle(req.user._id, { vehicleId: vehicleId || undefined }).catch(() => ({}));
+  const radius = clampRadius(settings, radiusKm, kind === 'doorstep' ? 15 : settings.defaultRadiusKm);
+  const distanceKm = await nearestGarageKm({ kind, location: point(lng, lat), radiusKm: radius, vehicle, issueType });
+  if (distanceKm == null) return res.json({ success: true, available: false, radiusKm: radius, perKmRate: settings.perKmRate, currency: settings.currency });
+  res.json({ success: true, available: true, ...advanceQuote(distanceKm, settings), currency: settings.currency, radiusKm: radius });
 }
 
 export async function createSos(req, res) {
@@ -163,7 +218,7 @@ export async function getOne(req, res) {
 export async function cancel(req, res) {
   const doc = await ServiceRequest.findOne({ _id: req.params.id, traveler: req.user._id });
   if (!doc) throw ApiError.notFound('Request not found');
-  if (!['open', 'assigned', 'en_route'].includes(doc.status)) throw ApiError.badRequest(`Cannot cancel a request that is ${doc.status}`);
+  if (!['awaiting_payment', 'open', 'assigned', 'en_route'].includes(doc.status)) throw ApiError.badRequest(`Cannot cancel a request that is ${doc.status}`);
   doc.setStatus('cancelled', req.body?.reason);
   await doc.save();
   await Offer.updateMany({ request: doc._id, status: 'pending' }, { status: 'rejected' });
@@ -197,7 +252,7 @@ export async function feed(req, res) {
     },
     { $match: { $expr: { $lte: ['$distanceMeters', { $multiply: ['$radiusKm', 1000] }] } } },
     { $limit: 50 },
-    { $project: { arrivalOtp: 0, messages: 0 } },
+    { $project: { arrivalOtp: 0, messages: 0, contactPhone: 0 } },
   ]);
   const offers = await Offer.find({ garage: g._id, request: { $in: rows.map((r) => r._id) } }).select('request status');
   const offered = new Map(offers.map((o) => [String(o.request), o.status]));
@@ -212,14 +267,34 @@ export async function feed(req, res) {
 
 export async function getForGarage(req, res) {
   // Lets an eligible garage view an open request it was alerted about.
-  const doc = await ServiceRequest.findById(req.params.id).select('-messages');
+  const doc = await ServiceRequest.findById(req.params.id).select('-messages').populate('traveler', 'name phone createdAt');
   if (!doc) throw ApiError.notFound('Request not found');
   const isMine = doc.garage && String(doc.garage) === String(req.garage._id);
   if (!isMine && doc.status !== 'open') throw ApiError.forbidden('This request is no longer open');
   const settings = await Settings.get();
   const distanceKm = haversineKm(req.garage.location.coordinates, doc.location.coordinates);
-  const myOffer = await Offer.findOne({ request: doc._id, garage: req.garage._id });
-  res.json({ success: true, request: doc, distanceKm, estTravelFee: Math.round(distanceKm * settings.perKmRate), myOffer });
+  const travelerId = doc.traveler?._id || doc.traveler;
+  const [myOffer, history, ratingsGiven] = await Promise.all([
+    Offer.findOne({ request: doc._id, garage: req.garage._id }),
+    ServiceRequest.aggregate([{ $match: { traveler: travelerId } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
+    ServiceRequest.countDocuments({ traveler: travelerId, 'review.rating': { $exists: true } }),
+  ]);
+  const count = (s) => history.find((h) => h._id === s)?.n || 0;
+  const t = doc.traveler || {};
+  // The phone number is only shared once this garage is hired, so jobs stay on the platform.
+  const traveler = {
+    name: t.name || 'Traveler',
+    memberSince: t.createdAt,
+    phone: isMine ? doc.contactPhone || t.phone : undefined,
+    requests: history.reduce((s, h) => s + h.n, 0),
+    completed: count('completed'),
+    cancelled: count('cancelled'),
+    reviewsGiven: ratingsGiven,
+  };
+  const out = doc.toObject();
+  out.traveler = travelerId;
+  if (!isMine) delete out.contactPhone;
+  res.json({ success: true, request: out, traveler, distanceKm, estTravelFee: Math.round(distanceKm * settings.perKmRate), myOffer });
 }
 
 export async function createOffer(req, res) {
@@ -238,6 +313,8 @@ export async function createOffer(req, res) {
       distanceKm,
       etaMinutes: req.body.etaMinutes,
       baseInspectionRate,
+      repairMin: req.body.repairMin,
+      repairMax: req.body.repairMax,
       travelFee,
       estimateTotal: baseInspectionRate + travelFee,
       note: req.body.note || '',
@@ -266,7 +343,7 @@ export async function listOffers(req, res) {
   const { doc } = await loadAccessible(req);
   const sortKey = { distance: 'distanceKm', eta: 'etaMinutes', price: 'estimateTotal' }[req.query.sort] || 'estimateTotal';
   let offers = await Offer.find({ request: doc._id, status: { $ne: 'withdrawn' } })
-    .populate('garage', 'name phone rating ratingCount isOnline specializations stats')
+    .populate('garage', 'name phone address location rating ratingCount isOnline specializations stats')
     .sort({ [sortKey]: 1 });
   if (req.query.sort === 'rating') offers = offers.sort((a, b) => (b.garage?.rating || 0) - (a.garage?.rating || 0));
   res.json({ success: true, offers });
@@ -332,6 +409,27 @@ export async function verifyArrival(req, res) {
   res.json({ success: true, request: doc });
 }
 
+/**
+ * Bill lines must use the garage's public price list where possible: a listed item's price has to stay
+ * inside its published min–max range. Anything else is allowed but marked "not on price list" for the traveler.
+ */
+function priceLines(garage, items) {
+  const card = new Map((garage.rateCard || []).map((i) => [String(i._id), i]));
+  return items.map((it) => {
+    if (it.rateItemId) {
+      const ref = card.get(it.rateItemId);
+      if (!ref) throw ApiError.badRequest('A bill item is no longer on your price list. Refresh and try again.');
+      const label = ref.brand ? `${ref.name} (${ref.brand})` : ref.name;
+      if (it.unitPrice < ref.priceMin || it.unitPrice > ref.priceMax) {
+        throw ApiError.badRequest(`${label}: price must be between ${ref.priceMin} and ${ref.priceMax} as on your price list`);
+      }
+      return { description: label, brand: ref.brand, kind: ref.kind, qty: it.qty, unitPrice: it.unitPrice, rateItem: ref._id, listed: true };
+    }
+    if (!it.description) throw ApiError.badRequest('Describe every item that is not on your price list');
+    return { description: it.description, kind: it.kind, qty: it.qty, unitPrice: it.unitPrice, listed: false };
+  });
+}
+
 export async function issueInvoice(req, res) {
   const doc = await loadGarageJob(req, ['in_progress', 'invoiced']);
   if (doc.payment?.status === 'paid') throw ApiError.badRequest('This job is already paid');
@@ -340,11 +438,13 @@ export async function issueInvoice(req, res) {
   const items = [
     { description: 'Base inspection', kind: 'inspection', qty: 1, unitPrice: offer?.baseInspectionRate || 0 },
     { description: `Travel fee (${offer?.distanceKm || 0} km × ${settings.currency} ${settings.perKmRate})`, kind: 'travel', qty: 1, unitPrice: travelFee },
-    ...req.body.items,
+    ...priceLines(req.garage, req.body.items),
   ];
   const total = roundMoney(items.reduce((s, i) => s + i.qty * i.unitPrice, 0));
   const commissionRate = doc.kind === 'sos' ? settings.sosCommissionRate : settings.doorstepCommissionRate;
   const commission = roundMoney(total * commissionRate);
+  // A submitted (not yet admin-checked) advance is still deducted, so the traveler is never asked to pay it twice.
+  const advancePaid = ['paid', 'submitted'].includes(doc.advance?.status) ? doc.advance.amount : 0;
   doc.invoice = {
     items,
     travelFee,
@@ -353,6 +453,10 @@ export async function issueInvoice(req, res) {
     commissionRate,
     commission,
     garageEarning: roundMoney(total - commission),
+    advancePaid,
+    balanceDue: roundMoney(Math.max(0, total - advancePaid)),
+    repairMin: offer?.repairMin,
+    repairMax: offer?.repairMax,
     currency: settings.currency,
     issuedAt: new Date(),
   };

@@ -3,7 +3,8 @@ import { ROLES } from './constants.js';
 
 const userSchema = new mongoose.Schema(
   {
-    phone: { type: String, required: true, unique: true, trim: true },
+    email: { type: String, trim: true, lowercase: true },
+    phone: { type: String, trim: true },
     name: { type: String, trim: true, default: '' },
     role: { type: String, enum: ROLES, default: 'traveler' },
     language: { type: String, enum: ['en', 'ne'], default: 'en' },
@@ -13,5 +14,9 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Partial indexes: accounts created from an offline SMS SOS have a phone but no email (and vice versa).
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } });
+userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: 'string' } } });
 
 export default mongoose.model('User', userSchema);

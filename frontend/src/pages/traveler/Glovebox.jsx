@@ -1,3 +1,4 @@
+import { Bell, BookOpen, Leaf, Pin, Shield, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -8,7 +9,7 @@ import api from '../../lib/api';
 import { REMINDER_TYPES } from '../../lib/constants';
 import { dateOnly, daysUntil } from '../../lib/format';
 
-const ICON = { bluebook: '📘', pollution: '🟢', servicing: '🛠️', insurance: '🛡️', custom: '📌' };
+const ICON = { bluebook: BookOpen, pollution: Leaf, servicing: Wrench, insurance: Shield, custom: Pin };
 
 export default function Glovebox() {
   const { t } = useI18n();
@@ -32,19 +33,19 @@ export default function Glovebox() {
   return (
     <>
       <div className="page-head">
-        <div><h1>🗂️ {t('nav.glovebox')}</h1><p>Bluebook, Green Sticker pollution checks, insurance and servicing — all in one place.</p></div>
+        <div><h1>{t('nav.glovebox')}</h1><p>Bluebook, pollution check, insurance and servicing dates in one place.</p></div>
         {data?.upcoming > 0 && <span className="badge warn">{data.upcoming} due within 30 days</span>}
       </div>
       <div className="split">
         <div className="card">
-          {loading && !data ? <Spinner /> : !data?.reminders?.length ? <Empty icon="🗂️" title="No reminders yet" /> : (
+          {loading && !data ? <Spinner /> : !data?.reminders?.length ? <Empty icon={Bell} title="No reminders yet" /> : (
             <div className="list">
               {data.reminders.map((r) => {
                 const d = daysUntil(r.dueDate);
                 const tone = r.done ? '' : d < 0 ? 'danger' : d <= 30 ? 'warn' : 'ok';
                 return (
                   <div key={r._id} className="list-item" style={{ opacity: r.done ? 0.55 : 1 }}>
-                    <div style={{ fontSize: '1.5rem' }}>{ICON[r.type]}</div>
+                    <div className="lead">{(() => { const I = ICON[r.type] || Pin; return <I size={20} />; })()}</div>
                     <div className="grow">
                       <div className="title">{r.title}</div>
                       <small>{dateOnly(r.dueDate)}{r.vehicle && ` · ${r.vehicle.plate}`}{r.notes && ` · ${r.notes}`}</small>

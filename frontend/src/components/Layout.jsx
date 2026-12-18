@@ -1,24 +1,32 @@
-import { Bell, Car, ClipboardList, CreditCard, Gauge, Home, LifeBuoy, LogOut, Map, Settings, ShieldCheck, Users, Wallet, WifiOff, Wrench } from 'lucide-react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Images, Bell, Car, ClipboardList, CreditCard, Gauge, HandCoins, LifeBuoy, LogOut, Map, MessageCircle, Settings, ShieldCheck, Store, Tags, Users, Wallet, WifiOff, Wrench, CalendarClock } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useSocketEvent } from '../hooks/useSocketEvent';
+import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useOnline } from '../hooks/useOnline';
 import GarageAlerts from './GarageAlerts';
+import Logo from './Logo';
 
 const NAV = {
+  // mobile: false = top bar only; the phone tab bar keeps the five most used sections
   traveler: [
     { to: '/app', label: 'nav.sos', icon: LifeBuoy, end: true },
+    { to: '/app/doorstep', label: 'nav.doorstep', icon: CalendarClock },
+    { to: '/app/garages', label: 'nav.garages', icon: Store },
     { to: '/app/requests', label: 'nav.requests', icon: ClipboardList },
-    { to: '/app/doorstep', label: 'nav.doorstep', icon: Home },
-    { to: '/app/glovebox', label: 'nav.glovebox', icon: Bell },
-    { to: '/app/vehicles', label: 'nav.vehicles', icon: Car },
-    { to: '/app/offline', label: 'nav.offline', icon: WifiOff },
+    { to: '/app/chats', label: 'nav.chats', icon: MessageCircle, chats: true },
+    { to: '/app/vehicles', label: 'nav.vehicles', icon: Car, mobile: false },
+    { to: '/app/glovebox', label: 'nav.glovebox', icon: Bell, mobile: false },
   ],
   garage: [
     { to: '/garage', label: 'nav.dashboard', icon: Gauge, end: true },
     { to: '/garage/jobs', label: 'nav.jobs', icon: Wrench },
+    { to: '/garage/chats', label: 'nav.chats', icon: MessageCircle, chats: true },
     { to: '/garage/earnings', label: 'nav.earnings', icon: Wallet },
-    { to: '/garage/subscription', label: 'nav.subscription', icon: CreditCard },
+    { to: '/garage/prices', label: 'nav.prices', icon: Tags, mobile: false },
+    { to: '/garage/subscription', label: 'nav.subscription', icon: CreditCard, mobile: false },
     { to: '/garage/profile', label: 'nav.profile', icon: ShieldCheck },
   ],
   admin: [
@@ -27,48 +35,75 @@ const NAV = {
     { to: '/admin/requests', label: 'nav.allRequests', icon: ClipboardList },
     { to: '/admin/users', label: 'nav.users', icon: Users },
     { to: '/admin/payments', label: 'nav.payments', icon: CreditCard },
+    { to: '/admin/payouts', label: 'nav.payouts', icon: HandCoins },
+    { to: '/admin/slides', label: 'nav.slides', icon: Images },
     { to: '/admin/settings', label: 'nav.settings', icon: Settings },
   ],
 };
+
+/** Unread direct-chat count, kept live from socket events. */
+function useUnreadChats(enabled, pathname) {
+  const [unread, setUnread] = useState(0);
+  const load = useCallback(() => { if (enabled) api.get('/chats').then((r) => setUnread(r.unread || 0)).catch(() => {}); }, [enabled]);
+  useEffect(() => { load(); }, [load, pathname]);
+  useSocketEvent('dm:message', () => setTimeout(load, 300));
+  useEffect(() => { window.addEventListener('chats:read', load); return () => window.removeEventListener('chats:read', load); }, [load]);
+  return unread;
+}
+
+const Badge = ({ n }) => (n > 0 ? <b className="nav-badge">{n > 9 ? '9+' : n}</b> : null);
 
 export default function Layout() {
   const { user, signOut } = useAuth();
   const { t, lang, setLang } = useI18n();
   const online = useOnline();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const fullBleed = pathname === '/app'; // the SOS screen is a full-bleed map
   const items = NAV[user?.role] || [];
+  const unread = useUnreadChats(['traveler', 'garage'].includes(user?.role), pathname);
 
   return (
-    <div className="shell">
+    <div className={`shell ${user?.role === 'admin' ? 'admin' : ''}`}>
       {!online && user?.role === 'traveler' && (
         <div className="offline-strip">
-          {t('offline.banner')}
+          <WifiOff size={14} className="icon-inline" /> {t('offline.banner')}
           <NavLink to="/app/offline">{t('offline.open')} →</NavLink>
         </div>
       )}
       <header className="topbar">
-        <NavLink to="/" className="brand"><img src="/favicon.svg" alt="" /> {t('appName')}</NavLink>
-        <nav>
-          {items.map(({ to, label, end }) => (
-            <NavLink key={to} to={to} end={end}>{t(label)}</NavLink>
+        <NavLink to={user ? `/${user.role === 'traveler' ? 'app' : user.role}` : '/'} className="brand">
+          <Logo />
+        </NavLink>
+        <nav aria-label="Main">
+          {items.map(({ to, label, icon: Icon, end, chats }) => (
+            <NavLink key={to} to={to} end={end}><Icon size={16} />{t(label)}{chats && <Badge n={unread} />}</NavLink>
           ))}
         </nav>
         <div className="right">
-          <button className="lang-toggle" onClick={() => setLang(lang === 'en' ? 'ne' : 'en')} title="Language">{lang === 'en' ? 'नेपाली' : 'English'}</button>
+          {user && <span className="user-chip">{user.name || user.phone}</span>}
+          {user?.role === 'traveler' && <NavLink to="/app/vehicles" className="icon-btn mobile-only" aria-label={t('nav.vehicles')} title={t('nav.vehicles')}><Car size={16} /></NavLink>}
+          {user?.role === 'garage' && <NavLink to="/garage/prices" className="icon-btn mobile-only" aria-label={t('nav.prices')} title={t('nav.prices')}><Tags size={16} /></NavLink>}
+          <button className="lang-toggle" onClick={() => setLang(lang === 'en' ? 'ne' : 'en')} aria-label="Change language">{lang === 'en' ? 'नेपाली' : 'EN'}</button>
           {user && (
-            <button className="lang-toggle" onClick={() => { signOut(); navigate('/'); }} title={t('logout')}>
-              <LogOut size={14} />
+            <button className="icon-btn" onClick={() => { signOut(); navigate('/'); }} aria-label={t('logout')} title={t('logout')}>
+              <LogOut size={16} />
             </button>
           )}
         </div>
       </header>
+      {user?.role === 'admin' && (
+        <nav className="sub-nav" aria-label="Admin sections">
+          {items.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end}><Icon size={15} />{t(label)}</NavLink>)}
+        </nav>
+      )}
       {user?.role === 'garage' && <GarageAlerts />}
-      <main className="container"><Outlet /></main>
-      <nav className="bottom-nav">
-        {items.slice(0, 5).map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end}><Icon size={20} />{t(label)}</NavLink>
+      <main className={`container ${fullBleed ? 'full' : ''}`}><Outlet /></main>
+      {user?.role !== 'admin' && <nav className="bottom-nav" aria-label="Main">
+        {items.filter((i) => i.mobile !== false).map(({ to, label, icon: Icon, end, chats }) => (
+          <NavLink key={to} to={to} end={end}><span className="nav-ic"><Icon size={21} />{chats && <Badge n={unread} />}</span><span>{t(label)}</span></NavLink>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }

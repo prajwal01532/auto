@@ -1,3 +1,5 @@
+import { CalendarClock, Siren } from 'lucide-react';
+import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -24,18 +26,36 @@ export function playAlarm() {
   }
 }
 
+/** System notification so an alert is seen even when the tab is in the background or the phone screen is off. */
+function systemNotify(title, body, onClick) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !document.hidden) return;
+  try {
+    const n = new Notification(title, { body, icon: '/icon-192.png', tag: title, requireInteraction: true });
+    n.onclick = () => { window.focus(); onClick?.(); n.close(); };
+  } catch { /* some mobile browsers only allow notifications from a service worker */ }
+}
+
 export default function GarageAlerts() {
   const navigate = useNavigate();
   const { garage, refresh } = useAuth();
   const { t } = useI18n();
 
+  // Ask once, on the first tap (browsers block permission prompts without a user gesture).
+  useEffect(() => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'default') return undefined;
+    const ask = () => Notification.requestPermission().catch(() => {});
+    window.addEventListener('pointerdown', ask, { once: true });
+    return () => window.removeEventListener('pointerdown', ask);
+  }, []);
+
   useSocketEvent('request:new', (p) => {
     if (!garage?.isOnline) return;
     playAlarm();
-    const label = p.kind === 'sos' ? `🚨 SOS: ${t(`issue.${p.issueType}`)}` : `🏠 Doorstep: ${t(`service.${p.serviceCategory}`)}`;
+    const label = p.kind === 'sos' ? `SOS: ${t(`issue.${p.issueType}`)}` : `Doorstep: ${t(`service.${p.serviceCategory}`)}`;
+    systemNotify(label, p.distanceKm != null ? `${p.distanceKm} km from your garage. Tap to view.` : 'A traveler near you needs help. Tap to view.', () => navigate(`/garage/requests/${p.requestId}`));
     toast((tt) => (
       <span onClick={() => { toast.dismiss(tt.id); navigate(`/garage/requests/${p.requestId}`); }} style={{ cursor: 'pointer' }}>
-        <b>{label}</b><br /><small>Tap to view & send an offer</small>
+        <b className="ic">{p.kind === 'sos' ? <Siren size={16} /> : <CalendarClock size={16} />}{label}</b><br /><small>{p.distanceKm != null && `${p.distanceKm} km away · `}Tap to view & send an offer</small>
       </span>
     ), { duration: 15000 });
   });
@@ -43,11 +63,12 @@ export default function GarageAlerts() {
   useSocketEvent('job:assigned', (p) => {
     playAlarm();
     toast.success('Your offer was accepted! Head to the traveler.', { duration: 10000 });
+    systemNotify('Offer accepted', 'Head to the traveler now.', () => navigate(`/garage/requests/${p.requestId}`));
     navigate(`/garage/requests/${p.requestId}`);
   });
 
   useSocketEvent('garage:kyc', (p) => {
-    toast(p.status === 'verified' ? '✅ Your garage KYC is verified!' : `KYC status: ${p.status}`);
+    toast(p.status === 'verified' ? 'Your garage KYC is verified' : `KYC status: ${p.status}`);
     refresh();
   });
 

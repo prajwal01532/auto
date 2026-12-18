@@ -1,3 +1,4 @@
+import { FileText, Check, ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'react-router-dom';
@@ -6,16 +7,40 @@ import { Empty, Modal, Spinner, Stars, StatusBadge } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
 import { useApi } from '../../hooks/useApi';
 import api from '../../lib/api';
-import { dateOnly, dateTime, money } from '../../lib/format';
+import { dateOnly, dateTime, googleMapsUrl, kmBetween, money } from '../../lib/format';
 
 const TABS = [['pending', 'Pending KYC'], ['verified', 'Verified'], ['rejected', 'Rejected'], ['suspended', 'Suspended'], ['', 'All']];
 
 const Doc = ({ file, label }) =>
   file?.url ? (
     <a href={file.url} target="_blank" rel="noreferrer" title={label}>
-      {/\.pdf$/i.test(file.url) ? <div className="doc">📄 {label}</div> : <img src={file.url} alt={label} />}
+      {/\.pdf$/i.test(file.url) ? <div className="doc"><FileText size={16} />&nbsp;{label}</div> : <img src={file.url} alt={label} />}
     </a>
-  ) : <div className="doc" style={{ width: 110, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fee2e2', borderRadius: 8, fontSize: '0.8rem' }}>Missing {label}</div>;
+  ) : <div className="doc" style={{ width: 100, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fee2e2', borderRadius: 8, fontSize: '0.8rem' }}>Missing {label}</div>;
+
+/** Lets the admin confirm the pin is the real garage: compare with the owner's Google Maps link and open both. */
+function LocationCheck({ g }) {
+  const pin = toLatLng(g.location);
+  const link = g.mapsLinkLocation?.lat != null ? { lat: g.mapsLinkLocation.lat, lng: g.mapsLinkLocation.lng } : null;
+  const gapM = link ? Math.round(kmBetween(pin, link) * 1000) : null;
+  return (
+    <div className="card flat stack" style={{ padding: '0.85rem' }}>
+      <h3 className="ic" style={{ margin: 0 }}><MapPin size={17} />Location verification</h3>
+      {g.mapsLink ? (
+        gapM == null ? <div className="banner warn">Google Maps link given, but it could not be read automatically. Open both and compare.</div>
+          : gapM <= 150 ? <div className="banner ok">Google Maps link matches the pin ({gapM} m apart).</div>
+            : <div className="banner danger">Google Maps link is {gapM >= 1000 ? `${(gapM / 1000).toFixed(1)} km` : `${gapM} m`} away from the pin. Check before approving.</div>
+      ) : <div className="banner info">No Google Maps link given. Check the pin against the storefront photos and address.</div>}
+      <MapView className="short" center={pin} zoom={16} fit markers={[{ id: 'g', ...pin, icon: 'garage', popup: `Pin: ${g.name}` }, ...(link ? [{ id: 'l', ...link, icon: 'me', popup: 'Google Maps link' }] : [])]} />
+      <div className="map-legend" style={{ marginTop: 0 }}><span><i style={{ background: '#ea580c' }} />Garage pin</span>{link && <span><i style={{ background: '#2563eb' }} />Google Maps link</span>}</div>
+      <small className="coords">{pin.lat.toFixed(6)}, {pin.lng.toFixed(6)}{g.address && <> · {g.address}</>}</small>
+      <div className="btn-row">
+        <a className="btn ghost sm" href={googleMapsUrl(pin)} target="_blank" rel="noreferrer"><ExternalLink size={14} />Pin on Google Maps</a>
+        {g.mapsLink && /^https?:\/\//i.test(g.mapsLink) ? <a className="btn ghost sm" href={g.mapsLink} target="_blank" rel="noreferrer"><ExternalLink size={14} />Owner's Google link</a> : g.mapsLink ? <span className="badge" style={{ alignSelf: 'center' }}>{g.mapsLink}</span> : null}
+      </div>
+    </div>
+  );
+}
 
 function GarageDetail({ id, onClose, onChanged }) {
   const { t } = useI18n();
@@ -31,7 +56,7 @@ function GarageDetail({ id, onClose, onChanged }) {
   return (
     <Modal title={g.name} onClose={onClose}>
       <div className="stack">
-        <div className="row"><StatusBadge status={g.kycStatus} /> <Stars value={g.rating} count={g.ratingCount} /> {g.subscriptionActive ? <span className="badge ok">Subscribed → {dateOnly(g.subscription.expiresAt)}</span> : <span className="badge danger">No subscription</span>}</div>
+        <div className="row"><StatusBadge status={g.kycStatus} /> <Stars value={g.rating} count={g.ratingCount} /> {g.subscriptionActive ? <span className="badge ok">Subscribed until {dateOnly(g.subscription.expiresAt)}</span> : <span className="badge danger">No subscription</span>}</div>
         <p style={{ margin: 0 }}>
           <b>Owner:</b> {g.ownerFullName} · {g.owner?.phone}<br />
           <b>Dispatch phone:</b> {g.phone}<br />
@@ -46,16 +71,16 @@ function GarageDetail({ id, onClose, onChanged }) {
           <Doc file={g.documents?.panVat} label="PAN/VAT" />
           {g.documents?.storefront?.map((f, i) => <Doc key={i} file={f} label={`Storefront ${i + 1}`} />)}
         </div>
-        <MapView className="short" center={toLatLng(g.location)} zoom={15} markers={[{ id: 'g', ...toLatLng(g.location), icon: 'garage', popup: g.name }]} />
+        <LocationCheck g={g} />
         <label className="field">Note to garage (shown on rejection/suspension)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder={g.kycNote || 'e.g. PAN certificate is blurry, please re-upload'} /></label>
         <div className="row">
-          {g.kycStatus !== 'verified' && <button className="btn ok" onClick={() => setStatus('verified')}>✓ Approve (Verified)</button>}
+          {g.kycStatus !== 'verified' && <button className="btn ok" onClick={() => setStatus('verified')}><Check size={16} />Approve (Verified)</button>}
           {g.kycStatus !== 'rejected' && <button className="btn danger" onClick={() => setStatus('rejected')}>Reject</button>}
           {g.kycStatus === 'verified' && <button className="btn danger" onClick={() => setStatus('suspended')}>Suspend</button>}
         </div>
         <hr />
         <div className="row">
-          <label className="row" style={{ gap: 6 }}>
+          <label className="row nowrap" style={{ gap: 8, alignItems: 'flex-start' }}>
             <input type="checkbox" checked={g.homeServiceCertified} onChange={(e) => act(() => api.patch(`/admin/garages/${id}/kyc`, { homeServiceCertified: e.target.checked }), 'Updated')} />
             Certified for doorstep home service {g.rating < 4.7 && <small className="muted">(rating below 4.7★ target)</small>}
           </label>
@@ -89,11 +114,11 @@ export default function AdminGarages() {
     <>
       <div className="page-head"><div><h1>KYC & Compliance Queue</h1><p>Inspect Citizenship, PAN/VAT and storefront credentials. Only verified garages appear to travelers.</p></div></div>
       <div className="card">
-        <div className="row between">
-          <div className="tabs" style={{ flex: 1 }}>{TABS.map(([k, l]) => <button key={k} className={status === k ? 'on' : ''} onClick={() => setParams(k ? { status: k } : { status: '' })}>{l}</button>)}</div>
-          <input style={{ maxWidth: 260 }} placeholder="Search name, phone, PAN…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="row between mb" style={{ alignItems: 'stretch' }}>
+          <div className="tabs" style={{ flex: '1 1 320px', marginBottom: 0 }}>{TABS.map(([k, l]) => <button key={k} className={status === k ? 'on' : ''} onClick={() => setParams(k ? { status: k } : { status: '' })}>{l}</button>)}</div>
+          <input style={{ flex: '1 1 200px', maxWidth: 320 }} placeholder="Search name, phone, PAN…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        {loading && !data ? <Spinner /> : !data?.garages?.length ? <Empty icon="🛂" title="No garages in this queue" /> : (
+        {loading && !data ? <Spinner /> : !data?.garages?.length ? <Empty icon={ShieldCheck} title="No garages in this queue" /> : (
           <div className="table-wrap"><table>
             <thead><tr><th>Garage</th><th>Owner</th><th>Highway</th><th>Specializations</th><th>Subscription</th><th>Rating</th><th>Submitted</th><th>Status</th><th /></tr></thead>
             <tbody>{data.garages.map((g) => (

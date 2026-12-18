@@ -22,16 +22,7 @@ export const env = {
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
   },
-  esewa: {
-    paymentUrl: process.env.ESEWAPAYMENT_URL,
-    statusUrl: process.env.ESEWAPAYMENT_STATUS_CHECK_URL,
-    merchantId: process.env.MERCHANT_ID || 'EPAYTEST',
-    secret: process.env.SECRET,
-    successUrl: process.env.SUCCESS_URL,
-    failureUrl: process.env.FAILURE_URL,
-  },
-  otpDevMode: process.env.OTP_DEV_MODE === 'true',
   sparrow: { token: process.env.SPARROW_SMS_TOKEN, from: process.env.SPARROW_SMS_FROM || 'SahayogAuto' },
   smsWebhookToken: process.env.SMS_WEBHOOK_TOKEN,
-  admin: { phone: process.env.ADMIN_PHONE, password: process.env.ADMIN_PASSWORD },
+  admin: { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD },
 };

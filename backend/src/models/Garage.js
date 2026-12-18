@@ -1,7 +1,24 @@
 import mongoose from 'mongoose';
-import { KYC_STATUS, SPECIALIZATIONS } from './constants.js';
+import { DOORSTEP_SERVICES, KYC_STATUS, SOS_ISSUES, SPECIALIZATIONS } from './constants.js';
 
 const fileSchema = new mongoose.Schema({ url: String, publicId: String }, { _id: false });
+
+// Public price list: every part (with brand) and repair job the garage charges for.
+const rateItemSchema = new mongoose.Schema({
+  kind: { type: String, enum: ['part', 'labor'], required: true },
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  brand: { type: String, trim: true, default: '', maxlength: 60 },
+  vehicle: { type: String, enum: ['bike', 'car', 'any'], default: 'any' },
+  priceMin: { type: Number, required: true, min: 0 },
+  priceMax: { type: Number, required: true, min: 0 },
+});
+
+// Typical total (parts + labour) for a kind of job, shown to travelers before they book.
+const estimateSchema = new mongoose.Schema({
+  issueType: { type: String, enum: [...SOS_ISSUES, ...DOORSTEP_SERVICES], required: true },
+  min: { type: Number, required: true, min: 0 },
+  max: { type: Number, required: true, min: 0 },
+}, { _id: false });
 
 const garageSchema = new mongoose.Schema(
   {
@@ -15,7 +32,20 @@ const garageSchema = new mongoose.Schema(
       type: { type: String, enum: ['Point'], default: 'Point' },
       coordinates: { type: [Number], required: true }, // [lng, lat]
     },
+    // Optional Google Maps link / Plus Code the owner pasted, and where it points, so admins can match it to the pin.
+    mapsLink: { type: String, trim: true, default: '' },
+    mapsLinkLocation: { lat: Number, lng: Number },
     specializations: [{ type: String, enum: SPECIALIZATIONS }],
+    about: { type: String, trim: true, default: '', maxlength: 600 },
+    rateCard: [rateItemSchema],
+    estimates: [estimateSchema],
+    // Where the platform sends the garage's share of payments collected by QR.
+    payout: {
+      method: { type: String, enum: ['esewa', 'khalti', 'bank', null], default: null },
+      accountName: { type: String, trim: true, default: '' },
+      accountNumber: { type: String, trim: true, default: '' },
+      bankName: { type: String, trim: true, default: '' },
+    },
     documents: {
       citizenship: fileSchema,
       panVat: fileSchema,

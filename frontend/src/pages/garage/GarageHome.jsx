@@ -1,3 +1,4 @@
+import { CalendarClock, ChevronRight, Lock, Radio, Route, Siren, Timer, Wrench } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link, Navigate } from 'react-router-dom';
 import MapView, { toLatLng } from '../../components/MapView';
@@ -28,7 +29,7 @@ export default function GarageHome() {
       const res = await api.patch('/garages/me', { isOnline: !garage.isOnline });
       setGarage(res.garage);
       if (res.garage.isOnline) playAlarm(); // also unlocks browser audio for later alerts
-      toast.success(res.garage.isOnline ? 'You are online — SOS alerts are on' : 'You are offline');
+      toast.success(res.garage.isOnline ? 'You are online. SOS alerts are on' : 'You are offline');
     } catch (e) {
       toast.error(e.message);
     }
@@ -45,13 +46,15 @@ export default function GarageHome() {
           <p><Stars value={garage.rating} count={garage.ratingCount} /> · <StatusBadge status={garage.kycStatus} /> {garage.homeServiceCertified && <span className="badge brand">Home-service certified</span>}</p>
         </div>
         <button className={`btn lg ${garage.isOnline ? 'ok' : 'ghost'}`} onClick={toggleOnline} disabled={!verified}>
-          {garage.isOnline ? '🟢 Online — receiving SOS' : '⚪ Go online'}
+          <Radio size={18} />{garage.isOnline ? 'Online: receiving SOS' : 'Go online'}
         </button>
       </div>
 
-      {!verified && <div className="banner warn mb">⏳ Your KYC is <b>{garage.kycStatus}</b>. You'll be visible to travelers once the Super Admin verifies your documents. {garage.kycStatus !== 'pending' && <Link to="/garage/profile">Update KYC →</Link>}</div>}
-      {verified && !subscribed && <div className="banner danger mb">🔒 Your subscription is inactive. Subscribe to appear on the live SOS map and receive jobs. <Link className="btn sm primary" to="/garage/subscription">Subscribe</Link></div>}
-      {subscribed && <div className="banner info mb">Subscription active until <b>{dateOnly(garage.subscription.expiresAt)}</b> ({garage.subscription.plan})</div>}
+      {!verified && <div className="banner warn mb"><span className="msg"><Timer size={18} className="icon-inline" /><span>Your KYC is <b>{garage.kycStatus}</b>. You'll be visible to travelers once the Super Admin verifies your documents.</span></span>{garage.kycStatus !== 'pending' && <Link className="btn sm ghost" to="/garage/profile">Update KYC</Link>}</div>}
+      {verified && !subscribed && <div className="banner danger mb"><span className="msg"><Lock size={18} className="icon-inline" /><span>Your subscription is inactive. Subscribe to appear on the live SOS map and receive jobs.</span></span><Link className="btn sm primary" to="/garage/subscription">Subscribe</Link></div>}
+      {verified && !garage.rateCard?.length && <div className="banner warn mb"><span className="msg"><span>Add your <b>price list</b> (parts with brand, and repair costs). Travelers trust garages with published prices, and your bills are checked against it.</span></span><Link className="btn sm primary" to="/garage/prices">Add prices</Link></div>}
+      {verified && !garage.payout?.method && <div className="banner info mb"><span className="msg"><span>Add a payout account so Sahayog can send you the money travelers pay by QR.</span></span><Link className="btn sm ghost" to="/garage/earnings">Add account</Link></div>}
+      {subscribed && <div className="banner info mb"><span className="msg"><span>Subscription active until <b>{dateOnly(garage.subscription.expiresAt)}</b> ({garage.subscription.plan})</span></span><Link className="btn sm ghost" to="/garage/subscription">Manage plan</Link></div>}
 
       <div className="grid grid-4 mb">
         <Stat label="Today" value={money(earnings.data?.today?.net)} sub={`${earnings.data?.today?.jobs || 0} jobs`} />
@@ -62,16 +65,17 @@ export default function GarageHome() {
 
       {jobs.data?.jobs?.length > 0 && (
         <div className="card mb">
-          <h3>🔧 Active jobs</h3>
+          <div className="card-title"><h3><Wrench size={18} />Active jobs</h3></div>
           <div className="list">
             {jobs.data.jobs.map((j) => (
-              <Link key={j._id} to={`/garage/requests/${j._id}`} className="list-item" style={{ color: 'inherit' }}>
-                <div style={{ fontSize: '1.5rem' }}>{j.kind === 'sos' ? '🚨' : '🏠'}</div>
+              <Link key={j._id} to={`/garage/requests/${j._id}`} className="list-item">
+                <div className={`lead ${j.kind === 'sos' ? 'sos' : 'brand'}`}>{j.kind === 'sos' ? <Siren size={20} /> : <CalendarClock size={20} />}</div>
                 <div className="grow">
                   <div className="title">{j.kind === 'sos' ? t(`issue.${j.issueType}`) : t(`service.${j.serviceCategory}`)}</div>
                   <small>{j.traveler?.name || j.traveler?.phone} · {j.landmark}</small>
                 </div>
                 <StatusBadge status={j.status} />
+                <ChevronRight size={18} color="var(--muted)" />
               </Link>
             ))}
           </div>
@@ -80,18 +84,18 @@ export default function GarageHome() {
 
       <div className="split">
         <div className="card">
-          <div className="card-title"><h3>📡 Live requests near you</h3><button className="btn ghost sm" onClick={feed.reload}>Refresh</button></div>
+          <div className="card-title"><h3><Radio size={18} />Live requests near you</h3><button className="btn ghost sm" onClick={feed.reload}>Refresh</button></div>
           {feed.loading && !feed.data ? <Spinner /> : !feed.data?.eligible ? (
-            <Empty icon="🔒" title="Verify KYC and subscribe to see live requests" />
+            <Empty icon={Lock} title="Verify KYC and subscribe to see live requests" />
           ) : requests.length === 0 ? (
-            <Empty icon="🛣️" title="No open requests in range right now">
+            <Empty icon={Route} title="No open requests in range right now">
               <small>Keep this tab open — you'll hear a loud alert when a new SOS arrives.</small>
             </Empty>
           ) : (
             <div className="list">
               {requests.map((r) => (
-                <Link key={r._id} to={`/garage/requests/${r._id}`} className="list-item" style={{ color: 'inherit' }}>
-                  <div style={{ fontSize: '1.6rem' }}>{r.kind === 'sos' ? '🚨' : '🏠'}</div>
+                <Link key={r._id} to={`/garage/requests/${r._id}`} className="list-item">
+                  <div className={`lead ${r.kind === 'sos' ? 'sos' : 'brand'}`}>{r.kind === 'sos' ? <Siren size={20} /> : <CalendarClock size={20} />}</div>
                   <div className="grow">
                     <div className="title">{r.kind === 'sos' ? t(`issue.${r.issueType}`) : t(`service.${r.serviceCategory}`)} {r.vehicle?.type && <small>· {t(`vehicle.${r.vehicle.type}`)}</small>}</div>
                     <small>{r.distanceKm} km away · {timeAgo(r.createdAt)}{r.landmark && ` · ${r.landmark}`}</small>

@@ -1,4 +1,6 @@
+import { ArrowLeft, MapPin, Phone, Smartphone } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useI18n } from '../../context/I18nContext';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { useOnline } from '../../hooks/useOnline';
@@ -26,54 +28,54 @@ export default function OfflineMode() {
   return (
     <div className="container narrow" style={{ padding: 0 }}>
       <div className="page-head">
-        <div><h1>📶 {t('nav.offline')}</h1><p>Works in dead zones: uses GPS + SMS, no mobile data needed.</p></div>
+        <div>
+          <Link to="/app" className="back-link"><ArrowLeft size={15} /> {t('nav.sos')}</Link>
+          <h1>{t('nav.offline')}</h1>
+          <p>No mobile data? Use GPS and SMS instead.</p>
+        </div>
         <span className={`badge ${online ? 'ok' : 'danger'}`}>{online ? 'Online' : 'Offline'}</span>
       </div>
 
-      <div className="card stack">
-        <h3>1 · Send SMS SOS</h3>
-        <div className="chips">
-          {SOS_ISSUES.map((i) => <button key={i.sms} className={`chip ${issue === i.sms ? 'on' : ''}`} onClick={() => setIssue(i.sms)}>{i.icon} {t(`issue.${i.key}`)}</button>)}
+      <div className="stack">
+        <div className="card stack">
+          <div className="step-head"><span className="num">1</span><h3>Send an SMS SOS</h3></div>
+          <div className="chips">
+            {SOS_ISSUES.map(({ key, sms: code, Icon }) => (
+              <button key={code} className={`chip ${issue === code ? 'on' : ''}`} onClick={() => setIssue(code)}><Icon size={15} /> {t(`issue.${key}`)}</button>
+            ))}
+          </div>
+          {pos ? (
+            <>
+              <code style={{ background: '#f1f5f9', padding: '0.6rem', borderRadius: 8 }}>{sms}</code>
+              <a className="sos-send" href={smsHref}><Smartphone size={22} /> Send SMS to {shortcode}</a>
+              {!position && <small className="muted">Using your last saved location ({error || 'GPS unavailable'}).</small>}
+            </>
+          ) : (
+            <div className="banner warn"><span className="msg">Waiting for GPS… step outside or near a window.</span></div>
+          )}
         </div>
-        {pos ? (
-          <>
-            <code style={{ background: '#f1f5f9', padding: '0.6rem', borderRadius: 8 }}>{sms}</code>
-            <a className="sos-send pulse" href={smsHref} style={{ textAlign: 'center', textDecoration: 'none' }}>🚨 Send SMS SOS to {shortcode}</a>
-            {!position && <small className="muted">Using your last cached location ({error || 'GPS unavailable'}).</small>}
-          </>
-        ) : (
-          <div className="banner warn">Waiting for GPS fix… step outside or near a window.</div>
-        )}
-      </div>
 
-      <div className="card">
-        <h3>2 · Call a nearby garage directly</h3>
-        {cache?.garages?.length ? (
-          <>
-            <small className="muted">Cached {dateTime(cache.generatedAt)} · top-rated within {cache.radiusKm} km</small>
-            <div className="list mt">
-              {cache.garages.map((g) => (
-                <div key={g.phone + g.name} className="list-item">
-                  <div className="grow">
-                    <div className="title">{g.name}</div>
-                    <small>★ {g.rating || 'New'} · {g.distanceKm} km · {g.specializations?.map((s) => t(`spec.${s}`)).join(', ')}</small>
+        <div className="card">
+          <div className="step-head"><span className="num">2</span><h3>Call a nearby garage</h3></div>
+          {cache?.garages?.length ? (
+            <>
+              <small className="muted">Saved {dateTime(cache.generatedAt)} · top-rated within {cache.radiusKm} km</small>
+              <div className="list mt">
+                {cache.garages.map((g) => (
+                  <div key={g.phone + g.name} className="list-item">
+                    <div className="lead"><MapPin size={18} /></div>
+                    <div className="grow">
+                      <div className="title">{g.name}</div>
+                      <small>★ {g.rating || 'New'} · {g.distanceKm} km{g.specializations?.length ? ` · ${g.specializations.map((s) => t(`spec.${s}`)).join(', ')}` : ''}</small>
+                    </div>
+                    <a className="btn ok sm" href={`tel:${g.phone}`}><Phone size={15} /> Call</a>
                   </div>
-                  <a className="btn ok sm" href={`tel:${g.phone}`}>📞 {g.phone}</a>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
-          <p className="muted">No cached garages yet. Open the SOS screen once while you have data — the app automatically saves garages within 15 km for offline use.</p>
-        )}
-      </div>
-
-      <div className="card">
-        <h3>3 · Emergency numbers</h3>
-        <div className="row">
-          <a className="btn ghost" href="tel:100">👮 Police 100</a>
-          <a className="btn ghost" href="tel:102">🚑 Ambulance 102</a>
-          <a className="btn ghost" href="tel:103">🚦 Traffic 103</a>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="muted" style={{ margin: 0 }}>No saved garages yet. Open the SOS screen once while you have data and the app saves garages near you for offline use.</p>
+          )}
         </div>
       </div>
     </div>

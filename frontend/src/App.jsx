@@ -5,8 +5,14 @@ import Protected from './components/Protected';
 import AdminGarages from './pages/admin/AdminGarages';
 import AdminHome from './pages/admin/AdminHome';
 import AdminPayments from './pages/admin/AdminPayments';
+import AdminPayouts from './pages/admin/AdminPayouts';
+import { ChatList, ChatThread } from './pages/Chats';
+import Prices from './pages/garage/Prices';
+import Garages from './pages/traveler/Garages';
+import GarageView from './pages/traveler/GarageView';
 import AdminRequests from './pages/admin/AdminRequests';
 import AdminSettings from './pages/admin/AdminSettings';
+import AdminSlides from './pages/admin/AdminSlides';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminLogin from './pages/AdminLogin';
 import Earnings from './pages/garage/Earnings';
@@ -17,7 +23,6 @@ import GarageRequest from './pages/garage/GarageRequest';
 import Subscription from './pages/garage/Subscription';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
-import PaymentResult from './pages/PaymentResult';
 import Doorstep from './pages/traveler/Doorstep';
 import Glovebox from './pages/traveler/Glovebox';
 import MyRequests from './pages/traveler/MyRequests';
@@ -27,7 +32,7 @@ import SosHome from './pages/traveler/SosHome';
 import Vehicles from './pages/traveler/Vehicles';
 
 const NotFound = () => (
-  <div className="container narrow"><div className="card empty"><div className="icon">🧭</div><h2>Page not found</h2><Link className="btn primary" to="/">Go home</Link></div></div>
+  <div className="auth-wrap"><div className="card empty"><h2>Page not found</h2><Link className="btn primary" to="/">Go home</Link></div></div>
 );
 
 export default function App() {
@@ -38,8 +43,6 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/payment-success" element={<PaymentResult success />} />
-        <Route path="/payment-failure" element={<PaymentResult success={false} />} />
 
         <Route element={<Protected role="traveler" />}>
           <Route path="/app" element={<Layout />}>
@@ -50,6 +53,10 @@ export default function App() {
             <Route path="glovebox" element={<Glovebox />} />
             <Route path="vehicles" element={<Vehicles />} />
             <Route path="offline" element={<OfflineMode />} />
+            <Route path="garages" element={<Garages />} />
+            <Route path="garages/:id" element={<GarageView />} />
+            <Route path="chats" element={<ChatList />} />
+            <Route path="chats/:id" element={<ChatThread />} />
           </Route>
         </Route>
 
@@ -61,6 +68,9 @@ export default function App() {
             <Route path="requests/:id" element={<GarageRequest />} />
             <Route path="earnings" element={<Earnings />} />
             <Route path="subscription" element={<Subscription />} />
+            <Route path="prices" element={<Prices />} />
+            <Route path="chats" element={<ChatList />} />
+            <Route path="chats/:id" element={<ChatThread />} />
           </Route>
         </Route>
 
@@ -71,6 +81,8 @@ export default function App() {
             <Route path="requests" element={<AdminRequests />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="payments" element={<AdminPayments />} />
+            <Route path="payouts" element={<AdminPayouts />} />
+            <Route path="slides" element={<AdminSlides />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>

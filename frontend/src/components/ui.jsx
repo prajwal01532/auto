@@ -1,11 +1,13 @@
+import { Inbox, X } from 'lucide-react';
 import { useI18n } from '../context/I18nContext';
 
-export const Spinner = () => <div className="spinner" aria-label="Loading" />;
+export const Spinner = () => <div className="spinner" role="status" aria-label="Loading" />;
 
-export function Empty({ icon = '📭', title, children }) {
+/** icon: a lucide component. Falls back to an inbox glyph. */
+export function Empty({ icon: Icon = Inbox, title, children }) {
   return (
     <div className="empty">
-      <div className="icon">{icon}</div>
+      <div className="icon">{typeof Icon === 'string' ? <span>{Icon}</span> : <Icon size={26} />}</div>
       <div><b>{title}</b></div>
       {children && <div className="mt">{children}</div>}
     </div>
@@ -13,9 +15,9 @@ export function Empty({ icon = '📭', title, children }) {
 }
 
 const STATUS_TONE = {
-  open: 'warn', assigned: 'info', en_route: 'info', in_progress: 'brand', invoiced: 'brand', completed: 'ok', cancelled: '', expired: '',
+  awaiting_payment: 'warn', open: 'warn', assigned: 'info', en_route: 'info', in_progress: 'brand', invoiced: 'brand', completed: 'ok', cancelled: '', expired: '',
   pending: 'warn', verified: 'ok', rejected: 'danger', suspended: 'danger', complete: 'ok', initiated: 'warn', failed: 'danger',
-  accepted: 'ok', withdrawn: '',
+  accepted: 'ok', withdrawn: '', pending_review: 'warn',
 };
 
 export function StatusBadge({ status }) {
@@ -40,7 +42,7 @@ export function Modal({ title, onClose, children }) {
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
         <div className="row between mb">
           <h3 style={{ margin: 0 }}>{title}</h3>
-          <button className="btn ghost sm" onClick={onClose}>✕</button>
+          <button className="btn ghost sm" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>
         {children}
       </div>
@@ -59,7 +61,7 @@ export function Stars({ value = 0, count }) {
 
 export function BarChart({ data, valueKey, labelKey = '_id', format = (v) => v }) {
   const max = Math.max(1, ...data.map((d) => d[valueKey] || 0));
-  if (!data.length) return <Empty icon="📊" title="No data yet" />;
+  if (!data.length) return <Empty title="No data yet" />;
   return (
     <div className="bar-chart">
       {data.map((d) => (

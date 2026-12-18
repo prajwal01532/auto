@@ -1,3 +1,4 @@
+import { CalendarClock, Siren } from 'lucide-react';
 import { useState } from 'react';
 import { Empty, Spinner, StatusBadge } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
@@ -13,10 +14,10 @@ export default function AdminRequests() {
     <>
       <div className="page-head"><div><h1>All requests</h1></div>
         <div className="row">
-          <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ width: 150 }}><option value="">All types</option><option value="sos">SOS</option><option value="doorstep">Doorstep</option></select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 170 }}>
+          <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ flex: '1 1 140px' }}><option value="">All types</option><option value="sos">SOS</option><option value="doorstep">Doorstep</option></select>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ flex: '1 1 160px' }}>
             <option value="">All statuses</option><option value="active">Active</option>
-            {['open', 'assigned', 'en_route', 'in_progress', 'invoiced', 'completed', 'cancelled', 'expired'].map((s) => <option key={s} value={s}>{s}</option>)}
+            {['awaiting_payment', 'open', 'assigned', 'en_route', 'in_progress', 'invoiced', 'completed', 'cancelled', 'expired'].map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
       </div>
@@ -27,7 +28,7 @@ export default function AdminRequests() {
             <tbody>{data.requests.map((r) => (
               <tr key={r._id}>
                 <td><small>{dateTime(r.createdAt)}</small></td>
-                <td>{r.kind === 'sos' ? '🚨 ' + t(`issue.${r.issueType}`) : '🏠 ' + t(`service.${r.serviceCategory}`)}<br /><small>{r.landmark}</small></td>
+                <td><span className="ic">{r.kind === 'sos' ? <Siren size={16} /> : <CalendarClock size={16} />}{r.kind === 'sos' ? t(`issue.${r.issueType}`) : t(`service.${r.serviceCategory}`)}</span><br /><small>{r.landmark}</small></td>
                 <td>{r.traveler?.name || ''}<br /><small>{r.traveler?.phone}</small></td>
                 <td>{r.garage?.name || '—'}</td>
                 <td>{r.source}</td>

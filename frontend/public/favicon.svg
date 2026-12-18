@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><path d="M32 12 50 20v12c0 11-8 18-18 21-10-3-18-10-18-21V20z" fill="#ea580c"/><path d="M27 31h10M32 26v10" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sahayog Auto">
+  <rect width="64" height="64" rx="16" fill="#C1F11D"/>
+  <path d="M45 17H27.5a8.5 8.5 0 0 0 0 17h9a8.5 8.5 0 0 1 0 17H19" fill="none" stroke="#0F172A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 17H27.5a8.5 8.5 0 0 0 0 17h9a8.5 8.5 0 0 1 0 17H19" fill="none" stroke="#C1F11D" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3.2 3.6"/>
+</svg>

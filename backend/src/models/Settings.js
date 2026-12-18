@@ -4,7 +4,7 @@ const settingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'global', unique: true },
     currency: { type: String, enum: ['NPR', 'INR', 'USD'], default: 'NPR' },
-    perKmRate: { type: Number, default: 25 },
+    perKmRate: { type: Number, default: 100 },
     defaultBaseInspectionRate: { type: Number, default: 300 },
     sosCommissionRate: { type: Number, default: 0.1 },
     doorstepCommissionRate: { type: Number, default: 0.14 },
@@ -16,6 +16,11 @@ const settingsSchema = new mongoose.Schema(
     offlineDirectoryKm: { type: Number, default: 15 },
     sosShortcode: { type: String, default: '9800000000' },
     homeServiceMinRating: { type: Number, default: 4.7 },
+    // Manual QR payments: travelers and garages pay this eSewa/Khalti wallet, then submit proof.
+    paymentNumber: { type: String, default: '9749210465' },
+    paymentName: { type: String, default: '' },
+    esewaQr: { url: String, publicId: String },
+    khaltiQr: { url: String, publicId: String },
   },
   { timestamps: true }
 );

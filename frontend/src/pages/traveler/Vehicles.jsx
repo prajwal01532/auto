@@ -1,4 +1,6 @@
+import { Bell, Bike, Car, Truck, Zap } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Empty, Spinner } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
@@ -6,6 +8,7 @@ import { useApi } from '../../hooks/useApi';
 import api from '../../lib/api';
 import { VEHICLE_TYPES } from '../../lib/constants';
 
+const TYPE_ICON = { bike: Bike, truck: Truck, ev: Zap };
 const blank = { type: 'car', plate: '', make: '', model: '' };
 
 export default function Vehicles() {
@@ -32,14 +35,14 @@ export default function Vehicles() {
 
   return (
     <>
-      <div className="page-head"><div><h1>{t('nav.vehicles')}</h1><p>Saved vehicles help mechanics bring the right tools.</p></div></div>
+      <div className="page-head"><div><h1>{t('nav.vehicles')}</h1><p>Saved vehicles help mechanics bring the right tools.</p></div><Link to="/app/glovebox" className="btn ghost sm mobile-only"><Bell size={15} />{t('nav.glovebox')}</Link></div>
       <div className="split">
         <div className="card">
-          {loading && !data ? <Spinner /> : !data?.vehicles?.length ? <Empty icon="🚗" title="No vehicles yet" /> : (
+          {loading && !data ? <Spinner /> : !data?.vehicles?.length ? <Empty icon={Car} title="No vehicles yet" /> : (
             <div className="list">
               {data.vehicles.map((v) => (
                 <div key={v._id} className="list-item">
-                  <div style={{ fontSize: '1.6rem' }}>{v.type === 'bike' ? '🏍️' : v.type === 'truck' ? '🚚' : v.type === 'ev' ? '⚡' : '🚗'}</div>
+                  <div className="lead">{(() => { const I = TYPE_ICON[v.type] || Car; return <I size={20} />; })()}</div>
                   <div className="grow">
                     <div className="title">{v.plate} {v.isDefault && <span className="badge brand">Default</span>}</div>
                     <small>{t(`vehicle.${v.type}`)} {v.make} {v.model}</small>

@@ -1,3 +1,4 @@
+import { CalendarClock, ChevronRight, Siren } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Empty, Spinner, StatusBadge } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
@@ -13,21 +14,22 @@ export default function MyRequests() {
   const requests = data?.requests || [];
   return (
     <>
-      <div className="page-head"><div><h1>{t('nav.requests')}</h1><p>Your SOS rescues and doorstep bookings.</p></div></div>
+      <div className="page-head"><div><h1>{t('nav.requests')}</h1><p>Your SOS rescues and service bookings.</p></div></div>
       <div className="card">
         {requests.length === 0 ? (
-          <Empty icon="🛣️" title="No requests yet"><Link className="btn primary" to="/app">🚨 Raise an SOS</Link></Empty>
+          <Empty icon={Siren} title="No requests yet"><Link className="btn primary" to="/app">Get roadside help</Link></Empty>
         ) : (
           <div className="list">
             {requests.map((r) => (
-              <Link key={r._id} to={`/app/requests/${r._id}`} className="list-item" style={{ color: 'inherit', textDecoration: 'none' }}>
-                <div style={{ fontSize: '1.6rem' }}>{r.kind === 'sos' ? '🚨' : '🏠'}</div>
+              <Link key={r._id} to={`/app/requests/${r._id}`} className="list-item">
+                <div className={`lead ${r.kind === 'sos' ? 'sos' : 'brand'}`}>{r.kind === 'sos' ? <Siren size={20} /> : <CalendarClock size={20} />}</div>
                 <div className="grow">
                   <div className="title">{r.kind === 'sos' ? t(`issue.${r.issueType}`) : t(`service.${r.serviceCategory}`)}</div>
                   <small>{dateTime(r.createdAt)}{r.garage && ` · ${r.garage.name}`}{r.landmark && ` · ${r.landmark}`}</small>
                 </div>
                 {r.invoice?.total ? <b>{money(r.invoice.total, r.invoice.currency)}</b> : null}
                 <StatusBadge status={r.status} />
+                <ChevronRight size={18} color="var(--muted)" />
               </Link>
             ))}
           </div>

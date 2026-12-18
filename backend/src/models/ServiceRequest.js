@@ -7,6 +7,9 @@ const invoiceItemSchema = new mongoose.Schema(
     kind: { type: String, enum: ['part', 'labor', 'inspection', 'travel', 'other'], default: 'other' },
     qty: { type: Number, default: 1, min: 0 },
     unitPrice: { type: Number, required: true, min: 0 },
+    brand: String,
+    rateItem: mongoose.Schema.Types.ObjectId, // price-list item this line came from
+    listed: { type: Boolean, default: false }, // false = not on the garage's public price list
   },
   { _id: false }
 );
@@ -58,8 +61,22 @@ const requestSchema = new mongoose.Schema(
       commissionRate: Number,
       commission: Number,
       garageEarning: Number,
+      advancePaid: { type: Number, default: 0 },
+      balanceDue: Number,
+      repairMin: Number, // estimate given in the accepted offer
+      repairMax: Number,
       currency: { type: String, default: 'NPR' },
       issuedAt: Date,
+    },
+    // Advance (travel fee) paid via eSewa before garages are alerted.
+    advance: {
+      amount: { type: Number, default: 0 },
+      distanceKm: Number,
+      perKmRate: Number,
+      status: { type: String, enum: ['none', 'unpaid', 'submitted', 'paid', 'rejected'], default: 'none' }, // submitted = QR proof sent, awaiting admin check
+      transactionUuid: String,
+      refId: String,
+      paidAt: Date,
     },
     payment: {
       method: { type: String, enum: PAYMENT_METHODS },
