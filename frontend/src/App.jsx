@@ -2,6 +2,9 @@ import { Toaster } from 'react-hot-toast';
 import { Link, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Protected from './components/Protected';
+import PublicNav from './components/PublicNav';
+import SiteFooter from './components/SiteFooter';
+import { useI18n } from './context/I18nContext';
 import AdminGarages from './pages/admin/AdminGarages';
 import AdminHome from './pages/admin/AdminHome';
 import AdminPayments from './pages/admin/AdminPayments';
@@ -13,6 +16,7 @@ import GarageView from './pages/traveler/GarageView';
 import AdminRequests from './pages/admin/AdminRequests';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminSlides from './pages/admin/AdminSlides';
+import AdminContent from './pages/admin/AdminContent';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminLogin from './pages/AdminLogin';
 import Earnings from './pages/garage/Earnings';
@@ -31,14 +35,20 @@ import RequestDetail from './pages/traveler/RequestDetail';
 import SosHome from './pages/traveler/SosHome';
 import Vehicles from './pages/traveler/Vehicles';
 
+const T = ({ k }) => useI18n().t(k);
+
 const NotFound = () => (
-  <div className="auth-wrap"><div className="card empty"><h2>Page not found</h2><Link className="btn primary" to="/">Go home</Link></div></div>
+  <>
+    <PublicNav />
+    <div className="auth-wrap with-nav"><div className="card empty"><h2><T k="notFound.title" /></h2><Link className="btn primary" to="/"><T k="notFound.home" /></Link></div></div>
+    <SiteFooter />
+  </>
 );
 
 export default function App() {
   return (
     <>
-      <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
+      <Toaster position="top-center" toastOptions={{ duration: 4000, style: { background: 'var(--panel)', color: 'var(--ink)', border: '1px solid var(--edge)', borderRadius: 999, boxShadow: 'var(--shadow-lg)' } }} />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -83,6 +93,7 @@ export default function App() {
             <Route path="payments" element={<AdminPayments />} />
             <Route path="payouts" element={<AdminPayouts />} />
             <Route path="slides" element={<AdminSlides />} />
+            <Route path="content" element={<AdminContent />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>

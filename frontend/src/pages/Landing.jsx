@@ -1,95 +1,134 @@
-import { ClipboardCheck, CreditCard, KeyRound, MapPin, Siren, WifiOff } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import Logo from '../components/Logo';
+import { ArrowRight, BadgeCheck, Clock, KeyRound, Navigation, QrCode, ShieldCheck, Siren } from 'lucide-react';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import PublicNav from '../components/PublicNav';
+import SiteFooter from '../components/SiteFooter';
+import HowItWorks from '../components/HowItWorks';
+import FeatureSlider from '../components/FeatureSlider';
 import Slider from '../components/Slider';
 import { homeFor, useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useApi } from '../hooks/useApi';
 import { DOORSTEP_SERVICES } from '../lib/constants';
+import { DEFAULT_SLIDES } from '../lib/defaultSlides';
 import { money } from '../lib/format';
 
-const FEATURES = [
-  { Icon: Siren, title: 'One-tap SOS', text: 'Your GPS is detected automatically. Choose the problem and help is on its way.' },
-  { Icon: CreditCard, title: 'Pay a small advance', text: 'A per-kilometre advance by eSewa or Khalti QR confirms your request. It is deducted from the final bill.' },
-  { Icon: MapPin, title: 'Compare live offers', text: 'Verified garages bid with ETA, rating and price. You choose, then track them live.' },
-  { Icon: KeyRound, title: 'OTP on arrival', text: 'Work starts only when you share your 4-digit code with the mechanic.' },
-  { Icon: ClipboardCheck, title: 'Itemized digital bill', text: 'Parts, labour and travel listed clearly. Pay the balance by eSewa/Khalti QR or cash.' },
-  { Icon: WifiOff, title: 'Works without data', text: 'In a dead zone? Send an SMS SOS and call saved garages near you.' },
+const STRIP = [
+  { Icon: Clock, k: 'sos' },
+  { Icon: BadgeCheck, k: 'verified' },
+  { Icon: Navigation, k: 'track' },
+  { Icon: QrCode, k: 'pay' },
 ];
+
 
 export default function Landing() {
   const { user } = useAuth();
-  const { t, lang, setLang } = useI18n();
+  const { t, site } = useI18n();
+  const show = site.sections;
+  const { hash } = useLocation();
   const { data } = useApi('/settings/public');
   const s = data?.settings;
-  const { data: slideRes } = useApi('/slides');
-  const slides = slideRes?.slides || [];
-  const steps = ['Sign up with your email', 'Tap what went wrong', `Pay the advance by eSewa or Khalti QR${s ? ` (${money(s.perKmRate, s.currency)} per km)` : ''}`, 'Pick an offer and track your mechanic', 'Pay the balance after the service'];
+
+  // Admin slides win; the built-in slides fill in until the admin adds some (or if the API is unreachable).
+  const { data: slideRes, loading: slidesLoading } = useApi('/slides');
+  const adminSlides = slideRes?.slides || [];
+  const builtIn = DEFAULT_SLIDES.map((d) => {
+    const k = d._id.replace('default-', '');
+    return { ...d, title: t(`slide.${k}.title`), subtitle: t(`slide.${k}.subtitle`), ctaLabel: t(`slide.${k}.cta`) };
+  });
+  const slides = adminSlides.length ? adminSlides : builtIn;
+
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [hash, slidesLoading]);
+
+  const perKm = s ? ' ' + t('step3.perKm').replace('{amount}', money(s.perKmRate, s.currency)) : '';
+  const steps = [1, 2, 3, 4, 5].map((n) => ({ title: t(`step${n}.t`) + (n === 3 ? perKm : ''), text: t(`step${n}.d`) }));
 
   return (
     <>
-      <div className="landing-bar">
-        <div className="inner">
-          <div className="brand"><Logo /></div>
-          <div className="row nowrap">
-            <button className="lang-toggle" onClick={() => setLang(lang === 'en' ? 'ne' : 'en')}>{lang === 'en' ? 'नेपाली' : 'EN'}</button>
-            {user ? <Link className="btn primary sm" to={homeFor(user)}>Dashboard</Link> : <Link className="btn primary sm" to="/login">{t('login')}</Link>}
-          </div>
-        </div>
-      </div>
+      <PublicNav />
 
       <section className="hero">
-        <div className="hero-inner">
+        <div className={`hero-inner${show.slider ? '' : ' solo'}`}>
           <div>
-            <div className="eyebrow">Roadside help across Nepal</div>
-            <h1>Broken down? Verified help is one tap away.</h1>
-            <p className="lead">KYC-verified garages and towing operators on every major highway, plus doorstep servicing at your home or office.</p>
+            <div className="eyebrow">{t('hero.eyebrow')}</div>
+            <h1>{t('hero.title')}</h1>
+            <p className="lead">{t('hero.lead')}</p>
             <div className="cta-row">
               {user ? (
-                <Link className="btn primary lg" to={homeFor(user)}>Open my dashboard</Link>
+                <Link className="btn primary lg" to={homeFor(user)}>{t('hero.dashboard')}</Link>
               ) : (
                 <>
-                  <Link className="btn primary lg" to="/login"><Siren size={20} /> Get roadside help</Link>
-                  <Link className="btn ghost lg" to="/login?role=garage">Join as a garage</Link>
+                  <Link className="btn primary lg" to="/login"><Siren size={20} /> {t('hero.cta')}</Link>
+                  <Link className="btn ghost lg" to="/login?role=garage">{t('hero.join')}</Link>
                 </>
               )}
             </div>
-          </div>
-          {slides.length ? <Slider slides={slides} /> : (
-            <div className="hero-card">
-              <h3>How it works</h3>
-              <ol>{steps.map((x) => <li key={x}>{x}</li>)}</ol>
+            <div className="trust-row">
+              <span><ShieldCheck size={16} /> {t('trust.verified')}</span>
+              <span><KeyRound size={16} /> {t('trust.otp')}</span>
+              <span><QrCode size={16} /> eSewa · Khalti</span>
             </div>
-          )}
+          </div>
+          {show.slider && (slidesLoading ? <div className="slider skeleton" aria-hidden="true" /> : <Slider slides={slides} />)}
         </div>
       </section>
 
-      {slides.length > 0 && (
-        <section className="section">
-          <h2>How it works</h2>
-          <div className="steps mt">
-            {steps.map((x, i) => <div key={x} className="card step"><span className="n">{i + 1}</span><b>{x}</b></div>)}
+      {show.strip && <div className="strip">
+        {STRIP.map(({ Icon, k }) => (
+          <div key={k} className="strip-card">
+            <span className="ico"><Icon size={22} /></span>
+            <span><b>{t(`strip.${k}.t`)}</b><small>{t(`strip.${k}.s`)}</small></span>
           </div>
-        </section>
-      )}
+        ))}
+      </div>}
 
-      <section className={`section ${slides.length ? 'tight' : ''}`}>
-        <h2>Built for the moment you are stranded</h2>
-        <p className="muted">Simple, fast and transparent.</p>
-        <div className="grid grid-3 mt">
-          {FEATURES.map(({ Icon, title, text }) => (
-            <div key={title} className="card feature">
-              <div className="ico"><Icon size={22} /></div>
-              <h3>{title}</h3>
-              <p className="muted" style={{ margin: 0 }}>{text}</p>
-            </div>
-          ))}
+      {show.how && <section className="section" id="how">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">{t('how.eyebrow')}</div>
+            <h2>{t('how.title')}</h2>
+          </div>
+          <p className="muted">{t('how.sub')}</p>
         </div>
-      </section>
+        <HowItWorks steps={steps} seconds={site.autoplay.howSeconds} />
+      </section>}
 
-      <section className="section tight">
-        <h2>Doorstep auto-care</h2>
-        <div className="grid grid-4 mt">
+      {show.features && <section id="features" className="section">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">{t('features.eyebrow')}</div>
+            <h2>{t('features.title')}</h2>
+          </div>
+          <p className="muted">{t('features.sub')}</p>
+        </div>
+        <FeatureSlider perKm={t('fs.perKm').replace('{amount}', s ? money(s.perKmRate, s.currency) : 'NPR 50')} seconds={site.autoplay.featuresSeconds} />
+      </section>}
+
+      {show.why && <section className="section about">
+        <img className="about-img" src={site.aboutImage?.url || '/slides/garage.svg'} alt={t('why.imgAlt')} loading="lazy" />
+        <div>
+          <div className="eyebrow">{t('why.eyebrow')}</div>
+          <h2>{t('why.title')}</h2>
+          <p className="lede">{t('why.lede')}</p>
+          <ul className="ticks">{[1, 2, 3].map((n) => <li key={n}><BadgeCheck size={18} />{t(`why.t${n}`)}</li>)}</ul>
+          <blockquote className="pull-quote">{t('why.quote')}<cite>{t('appName')}</cite></blockquote>
+          <Link className="btn" to="/login">{t('why.cta')} <ArrowRight size={16} /></Link>
+        </div>
+      </section>}
+
+      {show.doorstep && <section className="section" id="doorstep">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">{t('door.eyebrow')}</div>
+            <h2>{t('door.title')}</h2>
+          </div>
+          <p className="muted">{t('door.sub')}</p>
+        </div>
+        <div className="grid grid-4">
           {DOORSTEP_SERVICES.map(({ key: k, Icon }) => (
             <div key={k} className="card feature">
               <div className="ico"><Icon size={22} /></div>
@@ -98,29 +137,28 @@ export default function Landing() {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <section className="section tight">
+      {show.garages && <section className="section" id="garages">
         <div className="card tint">
           <div className="split even">
             <div>
-              <h2>For garages & towing operators</h2>
-              <p>Get verified once, receive live job alerts, send offers, issue digital invoices and track your earnings.</p>
-              <Link className="btn primary" to="/login?role=garage">Register your garage</Link>
+              <div className="eyebrow">{t('garages.eyebrow')}</div>
+              <h2>{t('garages.title')}</h2>
+              <p>{t('garages.text')}</p>
+              <Link className="btn primary" to="/login?role=garage">{t('garages.cta')}</Link>
             </div>
             {s && (
               <div className="grid grid-2">
-                <div className="card"><small>Monthly</small><div className="price">{money(s.monthlyPlanPrice, s.currency)}</div><small>per month</small></div>
-                <div className="card"><small>Annual</small><div className="price">{money(s.annualPlanPrice, s.currency)}</div><small>per year</small></div>
+                <div className="card"><small>{t('plan.monthly')}</small><div className="price">{money(s.monthlyPlanPrice, s.currency)}</div><small>{t('plan.perMonth')}</small></div>
+                <div className="card"><small>{t('plan.annual')}</small><div className="price">{money(s.annualPlanPrice, s.currency)}</div><small>{t('plan.perYear')}</small></div>
               </div>
             )}
           </div>
         </div>
-      </section>
+      </section>}
 
-      <footer className="footer">
-        © {new Date().getFullYear()} {t('appName')} · Kathmandu, Nepal · <Link to="/admin/login" style={{ color: '#94a3b8' }}>Admin</Link>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

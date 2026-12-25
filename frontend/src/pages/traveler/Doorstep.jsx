@@ -75,7 +75,7 @@ export default function Doorstep() {
             {DOORSTEP_SERVICES.map(({ key, Icon }) => (
               <button key={key} type="button" onClick={() => setService(key)} className="card flat" aria-pressed={service === key}
                 style={{ textAlign: 'left', cursor: 'pointer', font: 'inherit', display: 'flex', gap: '0.75rem', alignItems: 'flex-start', borderColor: service === key ? 'var(--brand)' : undefined, background: service === key ? 'var(--brand-soft)' : undefined }}>
-                <span className="lead" style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: service === key ? 'var(--brand)' : '#f1f5f9', color: service === key ? '#fff' : 'var(--ink-2)', flexShrink: 0 }}><Icon size={20} /></span>
+                <span className="lead" style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: service === key ? 'var(--brand)' : 'var(--soft)', color: service === key ? '#fff' : 'var(--ink-2)', flexShrink: 0 }}><Icon size={20} /></span>
                 <span><b style={{ display: 'block' }}>{t(`service.${key}`)}</b><small>{t(`service.${key}.desc`)}</small></span>
               </button>
             ))}
@@ -112,7 +112,7 @@ export default function Doorstep() {
                 <>
                   <div className="sub">Advance to book</div>
                   <div className="amount">{money(quote.amount, quote.currency)}</div>
-                  <div className="sub">Nearest certified garage is <b style={{ color: '#fff' }}>{quote.distanceKm} km</b> away · {money(quote.perKmRate, quote.currency)} per km. Deducted from your final bill.</div>
+                  <div className="sub">Nearest certified garage is <b>{quote.distanceKm} km</b> away · {money(quote.perKmRate, quote.currency)} per km. Deducted from your final bill.</div>
                 </>
               ) : quote ? (
                 <><b>No certified garage in range yet</b><span className="sub">You are not charged. Try another location.</span></>

@@ -120,7 +120,7 @@ export default function GarageView() {
               <div className="stack">
                 {data.reviews.map((r, i) => (
                   <div key={i} className="review">
-                    <div className="row between"><b>{r.by}</b><span style={{ color: '#f59e0b' }}>{'★'.repeat(r.rating)}<span style={{ color: '#cbd5e1' }}>{'★'.repeat(5 - r.rating)}</span></span></div>
+                    <div className="row between"><b>{r.by}</b><span style={{ color: '#f59e0b' }}>{'★'.repeat(r.rating)}<span style={{ color: 'var(--line-2)' }}>{'★'.repeat(5 - r.rating)}</span></span></div>
                     {r.comment && <p style={{ margin: '0.25rem 0' }}>{r.comment}</p>}
                     <small className="muted">{r.job && jobLabel(t, r.job)} · {dateOnly(r.at)}</small>
                   </div>

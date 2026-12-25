@@ -131,7 +131,7 @@ export default function AdminGarages() {
                 <td><Stars value={g.rating} count={g.ratingCount} /></td>
                 <td><small>{dateTime(g.createdAt)}</small></td>
                 <td><StatusBadge status={g.kycStatus} /></td>
-                <td><button className="btn sm" onClick={() => setOpenId(g._id)}>Review</button></td>
+                <td><button className="btn sm primary" onClick={() => setOpenId(g._id)}>Review</button></td>
               </tr>
             ))}</tbody>
           </table></div>

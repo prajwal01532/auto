@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Highway rescue at sunrise in the hills of Nepal. Original illustration for Sahayog Auto. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9d9b4"/>
+      <stop offset=".55" stop-color="#f4ab72"/>
+      <stop offset="1" stop-color="#e5814c"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6e3"/>
+      <stop offset=".55" stop-color="#ffe6bf" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd59a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4a4a"/>
+      <stop offset="1" stop-color="#2c2427"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="1170" cy="330" r="240" fill="url(#sun)"/>
+  <circle cx="1170" cy="330" r="92" fill="#fff4dc"/>
+
+  <!-- Himalaya -->
+  <path d="M0 520 L170 400 L260 450 L420 270 L520 360 L610 300 L760 440 L880 330 L1000 250 L1120 380 L1240 300 L1380 420 L1500 340 L1600 400 L1600 600 L0 600Z" fill="#b98a95" opacity=".75"/>
+  <path d="M420 270 L470 315 L445 312 L425 335 L405 318 L385 322Z M1000 250 L1050 300 L1022 296 L1000 318 L980 300 L955 306Z M610 300 L645 330 L620 328 L605 342Z M1240 300 L1280 335 L1255 333 L1238 350 L1222 336Z" fill="#fff8ef"/>
+
+  <!-- prayer flags -->
+  <path d="M60 120 Q330 230 620 150" fill="none" stroke="#6b4a43" stroke-width="3"/>
+  <g>
+    <path d="M110 143 l22 9 l-14 26z" fill="#2f6fd6"/><path d="M165 163 l22 8 l-12 27z" fill="#fff"/>
+    <path d="M222 180 l23 6 l-10 27z" fill="#d9372b"/><path d="M282 192 l23 4 l-8 28z" fill="#2c9a55"/>
+    <path d="M345 197 l23 2 l-5 28z" fill="#f2c230"/><path d="M408 196 l23 -1 l-3 28z" fill="#2f6fd6"/>
+    <path d="M470 188 l23 -4 l0 28z" fill="#fff"/><path d="M532 174 l22 -6 l3 28z" fill="#d9372b"/>
+  </g>
+
+  <!-- hills -->
+  <path d="M0 600 C200 520 380 560 560 520 C760 475 900 560 1100 520 C1300 480 1450 540 1600 510 L1600 1000 L0 1000Z" fill="#c76f4f"/>
+  <path d="M0 690 C240 610 420 670 640 620 C860 575 1060 660 1260 610 C1420 575 1520 610 1600 600 L1600 1000 L0 1000Z" fill="#9b4f3e"/>
+  <path d="M0 780 C260 720 520 760 760 730 C1000 700 1240 760 1600 720 L1600 1000 L0 1000Z" fill="#6f3934"/>
+
+  <!-- pines -->
+  <g fill="#5b2f2c">
+    <path d="M120 700 l26 -70 l26 70z"/><path d="M160 712 l20 -55 l20 55z"/><path d="M1380 650 l28 -76 l28 76z"/>
+    <path d="M1430 662 l22 -60 l22 60z"/><path d="M1480 655 l18 -48 l18 48z"/>
+  </g>
+
+  <!-- winding road -->
+  <path d="M640 1000 C700 900 560 820 760 740 C900 690 1040 640 980 560 L1010 560 C1080 640 960 700 830 750 C660 820 820 920 960 1000Z" fill="url(#road)"/>
+  <path d="M800 1000 C760 910 700 830 800 770 C900 715 1010 660 995 565" fill="none" stroke="#f6d6a8" stroke-width="7" stroke-dasharray="26 22" stroke-linecap="round"/>
+
+  <!-- tow truck towing a car -->
+  <g transform="translate(760 600)">
+    <ellipse cx="20" cy="168" rx="270" ry="16" fill="#1c1517" opacity=".35"/>
+    <!-- towed car -->
+    <g transform="translate(-232 76) rotate(-7)">
+      <path d="M0 70 L10 38 Q18 22 40 22 L120 22 Q140 22 152 40 L176 52 Q190 56 190 70 L190 86 L0 86Z" fill="#2f6f73"/>
+      <path d="M40 30 L70 30 L70 52 L28 52Z M80 30 L118 30 Q130 30 140 52 L80 52Z" fill="#cfe9ea"/>
+      <circle cx="44" cy="88" r="20" fill="#1f1a1c"/><circle cx="44" cy="88" r="8" fill="#9aa0a6"/>
+      <circle cx="150" cy="88" r="20" fill="#1f1a1c"/><circle cx="150" cy="88" r="8" fill="#9aa0a6"/>
+    </g>
+    <!-- truck -->
+    <path d="M0 150 L0 92 Q0 80 12 80 L120 80 L120 150Z" fill="#d9731e"/>
+    <path d="M120 150 L120 46 Q120 34 132 34 L190 34 Q206 34 214 50 L236 96 Q240 104 240 114 L240 150Z" fill="#e8862f"/>
+    <path d="M140 48 L188 48 Q198 48 202 58 L218 94 L140 94Z" fill="#fde8cf"/>
+    <rect x="0" y="118" width="240" height="14" fill="#b85f14"/>
+    <path d="M96 80 L28 10 L14 18 L70 80Z" fill="#7a4a2a"/>
+    <path d="M28 10 L-46 96" stroke="#3a2a22" stroke-width="5"/>
+    <rect x="150" y="26" width="34" height="9" rx="4" fill="#ffcf4a"/>
+    <text x="22" y="110" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">SAHAYOG</text>
+    <circle cx="50" cy="152" r="24" fill="#1f1a1c"/><circle cx="50" cy="152" r="10" fill="#c9c3bd"/>
+    <circle cx="192" cy="152" r="24" fill="#1f1a1c"/><circle cx="192" cy="152" r="10" fill="#c9c3bd"/>
+  </g>
+</svg>

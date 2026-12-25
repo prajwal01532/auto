@@ -5,6 +5,7 @@ import Slider from '../../components/Slider';
 import { Empty, Modal, Spinner } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import api from '../../lib/api';
+import { DEFAULT_SLIDES } from '../../lib/defaultSlides';
 
 const blank = { title: '', subtitle: '', ctaLabel: '', ctaLink: '', active: true };
 const MAX_MB = 5;
@@ -99,7 +100,12 @@ export default function AdminSlides() {
         <div className="stack">
           <div className="card">
             <div className="card-title"><h3>Live preview</h3></div>
-            {live.length ? <Slider slides={live} /> : <Empty icon={Images} title="No active slides yet"><small>Add one with the form. The home page shows the default welcome card until then.</small></Empty>}
+            {live.length ? <Slider slides={live} /> : (
+              <>
+                <div className="banner info mb"><span className="msg"><Images size={18} className="icon-inline" /><span>No slides of yours are live, so the home page shows these <b>{DEFAULT_SLIDES.length} built-in slides</b>. As soon as you upload a slide and keep it shown, yours replace them.</span></span></div>
+                <Slider slides={DEFAULT_SLIDES} />
+              </>
+            )}
           </div>
           <div className="card">
             <div className="card-title"><h3>All slides ({slides.length})</h3></div>

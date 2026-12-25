@@ -46,7 +46,7 @@ export default function OfflineMode() {
           </div>
           {pos ? (
             <>
-              <code style={{ background: '#f1f5f9', padding: '0.6rem', borderRadius: 8 }}>{sms}</code>
+              <code style={{ background: 'var(--soft)', padding: '0.6rem', borderRadius: 8 }}>{sms}</code>
               <a className="sos-send" href={smsHref}><Smartphone size={22} /> Send SMS to {shortcode}</a>
               {!position && <small className="muted">Using your last saved location ({error || 'GPS unavailable'}).</small>}
             </>

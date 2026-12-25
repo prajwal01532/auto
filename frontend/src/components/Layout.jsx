@@ -1,4 +1,4 @@
-import { Images, Bell, Car, ClipboardList, CreditCard, Gauge, HandCoins, LifeBuoy, LogOut, Map, MessageCircle, Settings, ShieldCheck, Store, Tags, Users, Wallet, WifiOff, Wrench, CalendarClock } from 'lucide-react';
+import { FilePenLine, Images, Bell, Car, ClipboardList, CreditCard, Gauge, HandCoins, LifeBuoy, LogOut, Map, MessageCircle, Settings, ShieldCheck, Store, Tags, Users, Wallet, WifiOff, Wrench, CalendarClock } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSocketEvent } from '../hooks/useSocketEvent';
@@ -8,6 +8,9 @@ import { useI18n } from '../context/I18nContext';
 import { useOnline } from '../hooks/useOnline';
 import GarageAlerts from './GarageAlerts';
 import Logo from './Logo';
+import SiteFooter from './SiteFooter';
+import ThemeToggle from './ThemeToggle';
+import LanguageSelect from './LanguageSelect';
 
 const NAV = {
   // mobile: false = top bar only; the phone tab bar keeps the five most used sections
@@ -36,6 +39,7 @@ const NAV = {
     { to: '/admin/users', label: 'nav.users', icon: Users },
     { to: '/admin/payments', label: 'nav.payments', icon: CreditCard },
     { to: '/admin/payouts', label: 'nav.payouts', icon: HandCoins },
+    { to: '/admin/content', label: 'nav.content', icon: FilePenLine },
     { to: '/admin/slides', label: 'nav.slides', icon: Images },
     { to: '/admin/settings', label: 'nav.settings', icon: Settings },
   ],
@@ -55,7 +59,7 @@ const Badge = ({ n }) => (n > 0 ? <b className="nav-badge">{n > 9 ? '9+' : n}</b
 
 export default function Layout() {
   const { user, signOut } = useAuth();
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const online = useOnline();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -64,7 +68,7 @@ export default function Layout() {
   const unread = useUnreadChats(['traveler', 'garage'].includes(user?.role), pathname);
 
   return (
-    <div className={`shell ${user?.role === 'admin' ? 'admin' : ''}`}>
+    <div className={`shell ${user?.role === 'admin' ? 'admin' : ''} ${fullBleed ? 'full-bleed' : ''}`}>
       {!online && user?.role === 'traveler' && (
         <div className="offline-strip">
           <WifiOff size={14} className="icon-inline" /> {t('offline.banner')}
@@ -84,7 +88,8 @@ export default function Layout() {
           {user && <span className="user-chip">{user.name || user.phone}</span>}
           {user?.role === 'traveler' && <NavLink to="/app/vehicles" className="icon-btn mobile-only" aria-label={t('nav.vehicles')} title={t('nav.vehicles')}><Car size={16} /></NavLink>}
           {user?.role === 'garage' && <NavLink to="/garage/prices" className="icon-btn mobile-only" aria-label={t('nav.prices')} title={t('nav.prices')}><Tags size={16} /></NavLink>}
-          <button className="lang-toggle" onClick={() => setLang(lang === 'en' ? 'ne' : 'en')} aria-label="Change language">{lang === 'en' ? 'नेपाली' : 'EN'}</button>
+          <LanguageSelect className="lang-toggle" />
+          <ThemeToggle />
           {user && (
             <button className="icon-btn" onClick={() => { signOut(); navigate('/'); }} aria-label={t('logout')} title={t('logout')}>
               <LogOut size={16} />
@@ -98,7 +103,7 @@ export default function Layout() {
         </nav>
       )}
       {user?.role === 'garage' && <GarageAlerts />}
-      <main className={`container ${fullBleed ? 'full' : ''}`}><Outlet /></main>
+      <main className={`container ${fullBleed ? 'full' : ''}`}><Outlet />{!fullBleed && <SiteFooter />}</main>
       {user?.role !== 'admin' && <nav className="bottom-nav" aria-label="Main">
         {items.filter((i) => i.mobile !== false).map(({ to, label, icon: Icon, end, chats }) => (
           <NavLink key={to} to={to} end={end}><span className="nav-ic"><Icon size={21} />{chats && <Badge n={unread} />}</span><span>{t(label)}</span></NavLink>

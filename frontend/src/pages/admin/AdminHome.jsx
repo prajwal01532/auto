@@ -35,7 +35,7 @@ export default function AdminHome() {
         <Stat label="Doorstep commissions" value={money(door.commission)} sub={`${door.jobs} completed bookings`} />
         <Stat label="SaaS subscriptions" value={money(s.revenue.subscriptions.total)} sub={`${s.revenue.subscriptions.count} payments`} />
       </div>
-      {(s.garages.pending || 0) > 0 && <div className="banner warn mb"><span className="msg"><ShieldCheck size={18} className="icon-inline" /><span>{s.garages.pending} garage(s) waiting for KYC review.</span></span><Link className="btn sm" to="/admin/garages?status=pending">Review now</Link></div>}
+      {(s.garages.pending || 0) > 0 && <div className="banner warn mb"><span className="msg"><ShieldCheck size={18} className="icon-inline" /><span>{s.garages.pending} garage(s) waiting for KYC review.</span></span><Link className="btn sm primary" to="/admin/garages?status=pending">Review now</Link></div>}
 
       <div className="split mb">
         <div className="card">
@@ -51,7 +51,7 @@ export default function AdminHome() {
             {s.issueBreakdown.length === 0 ? <small className="muted">No SOS yet</small> : s.issueBreakdown.map((r) => (
               <div key={r._id} style={{ marginBottom: 8 }}>
                 <div className="row between"><small>{t(`issue.${r._id}`)}</small><small>{r.count}</small></div>
-                <div style={{ background: '#f1f5f9', borderRadius: 4, height: 8 }}><div style={{ width: `${(r.count / totalIssues) * 100}%`, background: 'var(--sos)', height: 8, borderRadius: 4 }} /></div>
+                <div style={{ background: 'var(--soft)', borderRadius: 4, height: 8 }}><div style={{ width: `${(r.count / totalIssues) * 100}%`, background: 'var(--sos)', height: 8, borderRadius: 4 }} /></div>
               </div>
             ))}
           </div>

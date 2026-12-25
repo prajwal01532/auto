@@ -1,3 +1,5 @@
+import { siteEn, siteNe } from './i18n-site';
+
 export const dictionaries = {
   en: {
     appName: 'Sahayog Auto',
@@ -5,7 +7,7 @@ export const dictionaries = {
     login: 'Log in', logout: 'Log out', continue: 'Continue', cancel: 'Cancel', save: 'Save', delete: 'Delete', edit: 'Edit', add: 'Add', back: 'Back', loading: 'Loading…', submit: 'Submit', close: 'Close',
     'nav.sos': 'SOS', 'nav.requests': 'Requests', 'nav.doorstep': 'Service', 'nav.glovebox': 'Reminders', 'nav.vehicles': 'Vehicles', 'nav.offline': 'Offline Mode', 'nav.garages': 'Garages', 'nav.chats': 'Chats', 'nav.prices': 'Prices', 'nav.payouts': 'Payouts',
     'nav.dashboard': 'Dashboard', 'nav.jobs': 'Jobs', 'nav.earnings': 'Earnings', 'nav.subscription': 'Plan', 'nav.profile': 'Profile',
-    'nav.kyc': 'KYC', 'nav.allRequests': 'Requests', 'nav.users': 'Users', 'nav.payments': 'Payments', 'nav.settings': 'Settings', 'nav.slides': 'Slides',
+    'nav.kyc': 'KYC', 'nav.allRequests': 'Requests', 'nav.users': 'Users', 'nav.payments': 'Payments', 'nav.settings': 'Settings', 'nav.slides': 'Slides', 'nav.content': 'Website',
     'auth.phone': 'Mobile number', 'auth.sendOtp': 'Send OTP', 'auth.otp': '4-digit OTP', 'auth.verify': 'Verify & continue', 'auth.iam': 'I am a', 'auth.traveler': 'Motorist', 'auth.garage': 'Garage partner', 'auth.name': 'Your name (optional)',
     'sos.title': 'Need help on the road?', 'sos.subtitle': 'Choose the problem, pay a small advance by eSewa or Khalti QR, and verified garages nearby are alerted.', 'sos.location': 'Your location', 'sos.locating': 'Finding your GPS location…', 'sos.radius': 'Search radius', 'sos.landmark': 'Nearest landmark / highway km', 'sos.details': 'Extra details (optional)', 'sos.photo': 'Photo', 'sos.voice': 'Voice note (15s)', 'sos.send': 'Send SOS', 'sos.nearby': 'verified garages nearby', 'sos.active': 'You have an active request', 'sos.view': 'View request',
     'issue.flat_tire': 'Flat Tire', 'issue.dead_battery': 'Dead Battery', 'issue.engine_trouble': 'Engine Trouble', 'issue.overheating': 'Overheating', 'issue.towing': 'Towing Needed', 'issue.out_of_fuel': 'Out of Fuel', 'issue.other': 'Other',
@@ -19,6 +21,7 @@ export const dictionaries = {
     'spec.two_wheeler': '2-Wheeler', 'spec.four_wheeler': '4-Wheeler', 'spec.ev': 'EV', 'spec.towing': 'Towing',
     'reminder.bluebook': 'Bluebook renewal', 'reminder.pollution': 'Pollution (Green Sticker)', 'reminder.servicing': 'Periodic servicing', 'reminder.insurance': 'Insurance renewal', 'reminder.custom': 'Other',
     'offline.banner': 'You are offline — SMS SOS and cached garages are available.', 'offline.open': 'Open Offline Mode',
+    ...siteEn,
     'req.offers': 'Offers', 'req.accept': 'Accept', 'req.otpTitle': 'Arrival OTP', 'req.otpHelp': 'Share this code with the mechanic only when they arrive.', 'req.pay': 'Pay', 'req.payEsewa': 'Pay with eSewa', 'req.payCash': 'Pay cash / QR to mechanic', 'req.review': 'Rate your mechanic', 'req.chat': 'Chat',
   },
   ne: {
@@ -27,6 +30,7 @@ export const dictionaries = {
     login: 'लगइन', logout: 'लगआउट', continue: 'जारी राख्नुहोस्', cancel: 'रद्द', save: 'सेभ', delete: 'हटाउनुहोस्', edit: 'सम्पादन', add: 'थप्नुहोस्', back: 'पछाडि', loading: 'लोड हुँदैछ…', submit: 'पेश गर्नुहोस्', close: 'बन्द',
     'nav.sos': 'SOS', 'nav.requests': 'अनुरोध', 'nav.doorstep': 'सेवा', 'nav.glovebox': 'सम्झना', 'nav.vehicles': 'सवारी', 'nav.offline': 'अफलाइन मोड', 'nav.garages': 'ग्यारेज', 'nav.chats': 'च्याट', 'nav.prices': 'मूल्य सूची', 'nav.payouts': 'भुक्तानी',
     'nav.dashboard': 'ड्यासबोर्ड', 'nav.jobs': 'कामहरू', 'nav.earnings': 'आम्दानी', 'nav.subscription': 'सदस्यता', 'nav.profile': 'ग्यारेज प्रोफाइल',
+    'nav.kyc': 'KYC', 'nav.allRequests': 'अनुरोधहरू', 'nav.users': 'प्रयोगकर्ता', 'nav.payments': 'भुक्तानी', 'nav.settings': 'सेटिङ', 'nav.slides': 'स्लाइड', 'nav.content': 'वेबसाइट',
     'auth.phone': 'मोबाइल नम्बर', 'auth.sendOtp': 'OTP पठाउनुहोस्', 'auth.otp': '४ अंकको OTP', 'auth.verify': 'प्रमाणित गर्नुहोस्', 'auth.iam': 'म', 'auth.traveler': 'सवारी चालक', 'auth.garage': 'ग्यारेज साझेदार', 'auth.name': 'तपाईंको नाम (ऐच्छिक)',
     'sos.title': 'बाटोमा सहयोग चाहियो?', 'sos.subtitle': 'समस्या छान्नुहोस्, eSewa वा Khalti QR बाट सानो अग्रिम तिर्नुहोस्, नजिकका प्रमाणित ग्यारेजलाई खबर जान्छ।', 'sos.location': 'तपाईंको स्थान', 'sos.locating': 'GPS स्थान खोज्दै…', 'sos.radius': 'खोज दायरा', 'sos.landmark': 'नजिकको चिनारी / राजमार्ग किमी', 'sos.details': 'थप विवरण (ऐच्छिक)', 'sos.photo': 'फोटो', 'sos.voice': 'आवाज सन्देश (१५ सेकेन्ड)', 'sos.send': 'SOS पठाउनुहोस्', 'sos.nearby': 'नजिकै प्रमाणित ग्यारेज', 'sos.active': 'तपाईंको सक्रिय अनुरोध छ', 'sos.view': 'अनुरोध हेर्नुहोस्',
     'issue.flat_tire': 'टायर पन्चर', 'issue.dead_battery': 'ब्याट्री डाउन', 'issue.engine_trouble': 'इन्जिन समस्या', 'issue.overheating': 'ओभरहिटिङ', 'issue.towing': 'टोइङ चाहियो', 'issue.out_of_fuel': 'इन्धन सकियो', 'issue.other': 'अन्य',
@@ -35,6 +39,7 @@ export const dictionaries = {
     'vehicle.bike': 'बाइक', 'vehicle.car': 'कार', 'vehicle.suv': 'SUV', 'vehicle.ev': 'EV', 'vehicle.truck': 'ट्रक',
     'reminder.bluebook': 'ब्लुबुक नवीकरण', 'reminder.pollution': 'प्रदूषण (हरियो स्टिकर)', 'reminder.servicing': 'नियमित सर्भिसिङ', 'reminder.insurance': 'बीमा नवीकरण', 'reminder.custom': 'अन्य',
     'offline.banner': 'तपाईं अफलाइन हुनुहुन्छ — SMS SOS र सुरक्षित ग्यारेज सूची उपलब्ध छ।', 'offline.open': 'अफलाइन मोड खोल्नुहोस्',
+    ...siteNe,
     'req.offers': 'प्रस्तावहरू', 'req.accept': 'स्वीकार', 'req.otpTitle': 'आगमन OTP', 'req.otpHelp': 'मिस्त्री आइपुगेपछि मात्र यो कोड दिनुहोस्।', 'req.pay': 'भुक्तानी', 'req.payEsewa': 'eSewa बाट तिर्नुहोस्', 'req.payCash': 'नगद / QR मिस्त्रीलाई', 'req.review': 'मिस्त्रीलाई मूल्याङ्कन', 'req.chat': 'च्याट',
   },
 };

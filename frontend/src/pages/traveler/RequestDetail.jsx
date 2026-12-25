@@ -36,7 +36,7 @@ function ReviewForm({ requestId, onDone }) {
     <form className="stack" onSubmit={submit}>
       <div className="row nowrap">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" onClick={() => setRating(n)} style={{ background: 'none', border: 0, cursor: 'pointer', color: n <= rating ? '#f59e0b' : '#cbd5e1', fontSize: '2.1rem', padding: 0, minWidth: 44, minHeight: 44 }} aria-label={`${n} stars`}>★</button>
+          <button key={n} type="button" onClick={() => setRating(n)} style={{ background: 'none', border: 0, cursor: 'pointer', color: n <= rating ? '#f59e0b' : 'var(--line-2)', fontSize: '2.1rem', padding: 0, minWidth: 44, minHeight: 44 }} aria-label={`${n} stars`}>★</button>
         ))}
       </div>
       <textarea placeholder="How was the service?" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} />

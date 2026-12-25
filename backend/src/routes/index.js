@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 import * as admin from '../controllers/admin.controller.js';
 import * as auth from '../controllers/auth.controller.js';
 import * as chat from '../controllers/chat.controller.js';
+import * as content from '../controllers/content.controller.js';
 import * as garage from '../controllers/garage.controller.js';
 import * as payment from '../controllers/payment.controller.js';
 import * as reminder from '../controllers/reminder.controller.js';
@@ -25,6 +26,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, message: { 
 r.get('/health', (_req, res) => res.json({ success: true, service: 'sahayog-auto', time: new Date() }));
 r.get('/settings/public', settings.getPublic);
 r.get('/slides', slide.listPublic);
+r.get('/content', content.getPublic);
 
 // Auth
 r.post('/auth/register', authLimiter, validate(auth.registerSchema), auth.register);
@@ -115,5 +117,7 @@ r.put('/admin/slides/order', adminOnly, validate(slide.reorderSchema), slide.reo
 r.patch('/admin/slides/:id', adminOnly, upload.single('image'), validate(slide.slideSchema), slide.update);
 r.delete('/admin/slides/:id', adminOnly, slide.remove);
 r.put('/admin/settings', adminOnly, validate(settings.settingsSchema), settings.update);
+r.put('/admin/content', adminOnly, validate(content.contentSchema), content.update);
+r.put('/admin/content/about-image', adminOnly, upload.single('image'), content.uploadAboutImage);
 
 export default r;

@@ -106,7 +106,7 @@ export default function SosHome() {
         <div className="map-note">
           <div className="banner warn" style={{ maxWidth: 520 }}>
             <span className="msg"><AlertTriangle size={18} className="icon-inline" /><span>{t('sos.active')}: <b>{t(`issue.${active.issueType}`)}</b></span></span>
-            <Link className="btn sm" to={`/app/requests/${active._id}`}>{active.status === 'awaiting_payment' ? 'Complete payment' : t('sos.view')}</Link>
+            <Link className="btn sm primary" to={`/app/requests/${active._id}`}>{active.status === 'awaiting_payment' ? 'Complete payment' : t('sos.view')}</Link>
           </div>
         </div>
       )}

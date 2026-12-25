@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Doorstep servicing outside a Kathmandu home. Original illustration for Sahayog Auto. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3ea"/>
+      <stop offset="1" stop-color="#f7e6cf"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9c7ad"/>
+      <stop offset="1" stop-color="#b9a284"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <path d="M0 470 L180 360 L300 410 L470 300 L640 420 L820 330 L1000 420 L1180 320 L1360 410 L1600 330 L1600 600 L0 600Z" fill="#a9bcc4" opacity=".7"/>
+  <circle cx="300" cy="170" r="70" fill="#fff5df"/>
+
+  <!-- house -->
+  <g transform="translate(820 180)">
+    <rect x="0" y="120" width="620" height="440" fill="#f3e4cc"/>
+    <path d="M-30 130 L310 0 L650 130Z" fill="#a7432f"/>
+    <rect x="-30" y="122" width="680" height="18" fill="#7f3122"/>
+    <!-- windows with Newari-style frames -->
+    <g fill="#6b3b22">
+      <rect x="50" y="180" width="130" height="110" rx="6"/><rect x="250" y="180" width="130" height="110" rx="6"/><rect x="450" y="180" width="130" height="110" rx="6"/>
+    </g>
+    <g fill="#ffd89e">
+      <rect x="62" y="192" width="106" height="86" rx="3"/><rect x="262" y="192" width="106" height="86" rx="3"/><rect x="462" y="192" width="106" height="86" rx="3"/>
+    </g>
+    <g stroke="#6b3b22" stroke-width="5"><path d="M115 192 v86 M62 235 h106 M315 192 v86 M262 235 h106 M515 192 v86 M462 235 h106"/></g>
+    <!-- door + garage -->
+    <rect x="60" y="360" width="120" height="200" rx="8" fill="#6b3b22"/>
+    <circle cx="160" cy="465" r="6" fill="#f0c36a"/>
+    <rect x="260" y="350" width="320" height="210" fill="#8d7a68"/>
+    <g stroke="#7a6858" stroke-width="6"><path d="M260 385 h320 M260 420 h320 M260 455 h320 M260 490 h320 M260 525 h320"/></g>
+    <!-- plants -->
+    <circle cx="20" cy="540" r="34" fill="#4f8a4a"/><circle cx="48" cy="552" r="26" fill="#3f7a3c"/>
+  </g>
+
+  <rect y="740" width="1600" height="260" fill="url(#ground)"/>
+  <rect y="736" width="1600" height="10" fill="#c7b394"/>
+
+  <!-- customer car with open hood -->
+  <g transform="translate(860 560)">
+    <ellipse cx="200" cy="220" rx="250" ry="18" fill="#3a2a1e" opacity=".28"/>
+    <path d="M0 170 L20 110 Q34 82 72 82 L270 82 Q306 82 330 110 L380 130 Q410 140 410 170 L410 200 L0 200Z" fill="#2f5d9e"/>
+    <path d="M330 110 L380 40 L392 46 L352 120Z" fill="#244b82"/>
+    <path d="M90 94 L150 94 L150 132 L60 132Z M164 94 L250 94 Q276 94 292 132 L164 132Z" fill="#d9ecf7"/>
+    <circle cx="86" cy="204" r="36" fill="#1f1a1c"/><circle cx="86" cy="204" r="15" fill="#b8bcc2"/>
+    <circle cx="322" cy="204" r="36" fill="#1f1a1c"/><circle cx="322" cy="204" r="15" fill="#b8bcc2"/>
+  </g>
+
+  <!-- service van -->
+  <g transform="translate(120 520)">
+    <ellipse cx="290" cy="262" rx="320" ry="20" fill="#3a2a1e" opacity=".28"/>
+    <path d="M0 240 L0 70 Q0 40 30 40 L400 40 Q430 40 450 66 L540 160 Q560 182 560 212 L560 240Z" fill="#fffaf2"/>
+    <path d="M420 62 L460 62 Q470 62 478 70 L540 150 L420 150Z" fill="#cfe2ea"/>
+    <rect x="0" y="160" width="560" height="34" fill="#d9731e"/>
+    <rect x="0" y="194" width="560" height="10" fill="#b85f14"/>
+    <text x="40" y="128" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="52" fill="#1a1b1e">Sahayog Auto</text>
+    <text x="42" y="184" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">DOORSTEP AUTO-CARE</text>
+    <circle cx="120" cy="244" r="40" fill="#1f1a1c"/><circle cx="120" cy="244" r="17" fill="#c9c3bd"/>
+    <circle cx="450" cy="244" r="40" fill="#1f1a1c"/><circle cx="450" cy="244" r="17" fill="#c9c3bd"/>
+  </g>
+
+  <!-- toolbox + cone -->
+  <g transform="translate(720 735)">
+    <rect x="0" y="0" width="110" height="60" rx="8" fill="#d9372b"/>
+    <rect x="0" y="0" width="110" height="18" rx="6" fill="#b52a20"/>
+    <path d="M36 0 v-16 h38 v16" fill="none" stroke="#3a2a22" stroke-width="7"/>
+  </g>
+  <g transform="translate(1400 700)">
+    <path d="M30 0 L60 92 L0 92Z" fill="#f08a24"/><path d="M18 38 h24 l6 18 h-36z" fill="#fff"/><rect x="-8" y="90" width="76" height="10" rx="3" fill="#c56a18"/>
+  </g>
+</svg>
