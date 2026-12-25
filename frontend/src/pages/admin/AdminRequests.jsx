@@ -12,19 +12,19 @@ export default function AdminRequests() {
   const { data, loading } = useApi(`/admin/requests?kind=${kind}&status=${status}`);
   return (
     <>
-      <div className="page-head"><div><h1>All requests</h1></div>
+      <div className="page-head"><div><h1>{t('cx.requests.title')}</h1></div>
         <div className="row">
-          <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ flex: '1 1 140px' }}><option value="">All types</option><option value="sos">SOS</option><option value="doorstep">Doorstep</option></select>
+          <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ flex: '1 1 140px' }}><option value="">{t('cx.requests.allTypes')}</option><option value="sos">SOS</option><option value="doorstep">{t('cx.requests.doorstep')}</option></select>
           <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ flex: '1 1 160px' }}>
-            <option value="">All statuses</option><option value="active">Active</option>
-            {['awaiting_payment', 'open', 'assigned', 'en_route', 'in_progress', 'invoiced', 'completed', 'cancelled', 'expired'].map((s) => <option key={s} value={s}>{s}</option>)}
+            <option value="">{t('cx.requests.allStatuses')}</option><option value="active">{t('cx.common.active')}</option>
+            {['awaiting_payment', 'open', 'assigned', 'en_route', 'in_progress', 'invoiced', 'completed', 'cancelled', 'expired'].map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
           </select>
         </div>
       </div>
       <div className="card">
-        {loading && !data ? <Spinner /> : !data?.requests?.length ? <Empty title="No requests" /> : (
+        {loading && !data ? <Spinner /> : !data?.requests?.length ? <Empty title={t('cx.requests.empty')} /> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>Created</th><th>Type</th><th>Traveler</th><th>Garage</th><th>Source</th><th>Status</th><th>Payment</th><th className="num">Total</th><th className="num">Commission</th><th>Rating</th></tr></thead>
+            <thead><tr><th>{t('cx.requests.created')}</th><th>{t('cx.requests.type')}</th><th>{t('cx.common.traveler')}</th><th>{t('cx.role.garage')}</th><th>{t('cx.requests.source')}</th><th>{t('cx.common.status')}</th><th>{t('cx.requests.payment')}</th><th className="num">{t('cx.common.total')}</th><th className="num">{t('cx.requests.commission')}</th><th>{t('cx.requests.rating')}</th></tr></thead>
             <tbody>{data.requests.map((r) => (
               <tr key={r._id}>
                 <td><small>{dateTime(r.createdAt)}</small></td>

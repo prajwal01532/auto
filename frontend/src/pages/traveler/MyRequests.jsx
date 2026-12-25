@@ -15,10 +15,10 @@ export default function MyRequests() {
   const requests = data?.requests || [];
   return (
     <>
-      <div className="page-head"><div><h1>{t('nav.requests')}</h1><p>Your SOS rescues and service bookings.</p></div></div>
+      <div className="page-head"><div><h1>{t('nav.requests')}</h1><p>{t('tv.requests.sub')}</p></div></div>
       <div className="card">
         {requests.length === 0 ? (
-          <Empty icon={Siren} title="No requests yet"><Link className="btn primary" to="/app">Get roadside help</Link></Empty>
+          <Empty icon={Siren} title={t('tv.requests.empty')}><Link className="btn primary" to="/app">{t('hero.cta')}</Link></Empty>
         ) : (
           <div className="list">
             {requests.map((r) => (

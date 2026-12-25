@@ -1,6 +1,7 @@
 import { Crosshair, ExternalLink, Link2, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useI18n } from '../context/I18nContext';
 import api from '../lib/api';
 import { googleMapsUrl } from '../lib/format';
 import MapView from './MapView';
@@ -11,7 +12,8 @@ const KATHMANDU = { lat: 27.7172, lng: 85.324 };
  * Exact garage location: search an area, paste a Google Maps link / Plus Code, or tap the map.
  * The owner's own GPS is never used unless they say they are standing at the garage.
  */
-export default function LocationPicker({ pin, onPin, mapsLink, onMapsLink, label = 'Garage' }) {
+export default function LocationPicker({ pin, onPin, mapsLink, onMapsLink, label }) {
+  const { t } = useI18n();
   const [view, setView] = useState(pin || KATHMANDU);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -29,23 +31,23 @@ export default function LocationPicker({ pin, onPin, mapsLink, onMapsLink, label
       const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=np&limit=5&q=${encodeURIComponent(query)}`;
       const rows = await (await fetch(url, { headers: { 'Accept-Language': 'en' } })).json();
       setResults(rows);
-      if (!rows.length) toast.error('No place found. Try a nearby landmark or chowk.');
+      if (!rows.length) toast.error(t('cx.loc.noPlace'));
       else setView({ lat: +rows[0].lat, lng: +rows[0].lon });
     } catch {
-      toast.error('Search is unavailable right now. Tap the map instead.');
+      toast.error(t('cx.loc.searchDown'));
     } finally {
       setBusy('');
     }
   };
 
   const fromLink = async () => {
-    if (!mapsLink?.trim()) return toast.error('Paste a Google Maps link or Plus Code first');
+    if (!mapsLink?.trim()) return toast.error(t('cx.loc.pasteFirst'));
     setBusy('link');
     try {
       const ref = pin || view;
       const res = await api.post('/garages/resolve-location', { input: mapsLink, refLat: ref.lat, refLng: ref.lng });
       place({ lat: res.lat, lng: res.lng });
-      toast.success('Pin placed from your Google Maps location. Zoom in and check it.');
+      toast.success(t('cx.loc.pinPlaced'));
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -54,22 +56,24 @@ export default function LocationPicker({ pin, onPin, mapsLink, onMapsLink, label
   };
 
   const useGps = () => {
-    if (!navigator.geolocation) return toast.error('GPS is not available on this device');
-    if (!window.confirm('Use your current GPS? Only do this if you are standing at the garage right now.')) return;
+    if (!navigator.geolocation) return toast.error(t('cx.loc.noGps'));
+    if (!window.confirm(t('cx.loc.confirmGps'))) return;
     setBusy('gps');
     navigator.geolocation.getCurrentPosition(
       (p) => { place({ lat: p.coords.latitude, lng: p.coords.longitude }); setBusy(''); },
-      () => { toast.error('Could not read your GPS'); setBusy(''); },
+      () => { toast.error(t('cx.loc.gpsFailed')); setBusy(''); },
       { enableHighAccuracy: true, timeout: 15000 }
     );
   };
+
+  const shareHelp = t('cx.loc.shareHelp').split('{share}');
 
   return (
     <div className="stack picker">
       <div className="picker-search">
         <Search size={16} />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find area, e.g. Chabahil Chowk" aria-label="Search area" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }} />
-        <button type="button" className="btn sm" onClick={search} disabled={busy === 'search'}>{busy === 'search' ? '…' : 'Find'}</button>
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('cx.loc.searchPlaceholder')} aria-label={t('cx.loc.searchArea')} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }} />
+        <button type="button" className="btn sm" onClick={search} disabled={busy === 'search'}>{busy === 'search' ? '…' : t('cx.loc.find')}</button>
       </div>
       {results.length > 1 && (
         <div className="chips">
@@ -86,25 +90,25 @@ export default function LocationPicker({ pin, onPin, mapsLink, onMapsLink, label
         zoom={pin ? 17 : 14}
         follow
         onPick={onPin}
-        markers={pin ? [{ id: 'g', ...pin, icon: 'garage', popup: label }] : []}
+        markers={pin ? [{ id: 'g', ...pin, icon: 'garage', popup: label ?? t('cx.role.garage') }] : []}
       />
       <div className="row between picker-foot">
         {pin ? (
-          <small><b>{pin.lat.toFixed(6)}, {pin.lng.toFixed(6)}</b> · <a href={googleMapsUrl(pin)} target="_blank" rel="noreferrer">Check on Google Maps <ExternalLink size={12} /></a></small>
+          <small><b>{pin.lat.toFixed(6)}, {pin.lng.toFixed(6)}</b> · <a href={googleMapsUrl(pin)} target="_blank" rel="noreferrer">{t('cx.loc.checkMaps')} <ExternalLink size={12} /></a></small>
         ) : (
-          <small className="muted">Tap the map exactly on your garage entrance.</small>
+          <small className="muted">{t('cx.loc.tapMap')}</small>
         )}
-        <button type="button" className="btn ghost sm" onClick={useGps} disabled={busy === 'gps'}><Crosshair size={15} />I'm at the garage</button>
+        <button type="button" className="btn ghost sm" onClick={useGps} disabled={busy === 'gps'}><Crosshair size={15} />{t('cx.loc.atGarage')}</button>
       </div>
 
       <label className="field">
-        <span>Google Maps link or Plus Code <span className="hint">(optional, helps verification)</span></span>
+        <span>{t('cx.loc.linkLabel')} <span className="hint">{t('cx.loc.linkHint')}</span></span>
         <div className="row nowrap">
-          <input value={mapsLink} onChange={(e) => onMapsLink(e.target.value)} placeholder="https://maps.app.goo.gl/…  or  PQ7R+XX Kathmandu" style={{ flex: 1, minWidth: 0 }} />
-          <button type="button" className="btn sm" onClick={fromLink} disabled={busy === 'link'}><Link2 size={15} />{busy === 'link' ? '…' : 'Use'}</button>
+          <input value={mapsLink} onChange={(e) => onMapsLink(e.target.value)} placeholder={t('cx.loc.linkPlaceholder')} style={{ flex: 1, minWidth: 0 }} />
+          <button type="button" className="btn sm" onClick={fromLink} disabled={busy === 'link'}><Link2 size={15} />{busy === 'link' ? '…' : t('cx.loc.use')}</button>
         </div>
       </label>
-      <small className="muted">In Google Maps, open your garage, tap <b>Share</b> and copy the link. If your garage is listed on Google Maps, this lets our team match it exactly.</small>
+      <small className="muted">{shareHelp[0]}<b>{t('cx.loc.share')}</b>{shareHelp[1]}</small>
     </div>
   );
 }

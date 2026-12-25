@@ -1,4 +1,5 @@
 import { Moon, Sun } from 'lucide-react';
+import { useI18n } from '../context/I18nContext';
 
 const KEY = 'site-theme';
 
@@ -15,8 +16,9 @@ function toggleTheme() {
 }
 
 export default function ThemeToggle({ className = 'icon-btn' }) {
+  const { t } = useI18n();
   return (
-    <button type="button" className={`${className} theme-toggle`} onClick={toggleTheme} aria-label="Toggle light or dark theme" title="Light / dark">
+    <button type="button" className={`${className} theme-toggle`} onClick={toggleTheme} aria-label={t('cx.theme.toggle')} title={t('theme.toggle')}>
       <Moon size={17} className="moon" />
       <Sun size={17} className="sun" />
     </button>

@@ -35,6 +35,9 @@ function systemNotify(title, body, onClick) {
   } catch { /* some mobile browsers only allow notifications from a service worker */ }
 }
 
+/** Translated KYC status word, falling back to the raw value. */
+const kycLabel = (t, s) => { const v = t(`gb.kyc.${s}`); return v === `gb.kyc.${s}` ? s : v; };
+
 export default function GarageAlerts() {
   const navigate = useNavigate();
   const { garage, refresh } = useAuth();
@@ -51,24 +54,24 @@ export default function GarageAlerts() {
   useSocketEvent('request:new', (p) => {
     if (!garage?.isOnline) return;
     playAlarm();
-    const label = p.kind === 'sos' ? `SOS: ${t(`issue.${p.issueType}`)}` : `Doorstep: ${t(`service.${p.serviceCategory}`)}`;
-    systemNotify(label, p.distanceKm != null ? `${p.distanceKm} km from your garage. Tap to view.` : 'A traveler near you needs help. Tap to view.', () => navigate(`/garage/requests/${p.requestId}`));
+    const label = p.kind === 'sos' ? `SOS: ${t(`issue.${p.issueType}`)}` : t('gb.alert.doorstep').replace('{service}', t(`service.${p.serviceCategory}`));
+    systemNotify(label, p.distanceKm != null ? t('gb.alert.distBody').replace('{km}', p.distanceKm) : t('gb.alert.nearBody'), () => navigate(`/garage/requests/${p.requestId}`));
     toast((tt) => (
       <span onClick={() => { toast.dismiss(tt.id); navigate(`/garage/requests/${p.requestId}`); }} style={{ cursor: 'pointer' }}>
-        <b className="ic">{p.kind === 'sos' ? <Siren size={16} /> : <CalendarClock size={16} />}{label}</b><br /><small>{p.distanceKm != null && `${p.distanceKm} km away · `}Tap to view & send an offer</small>
+        <b className="ic">{p.kind === 'sos' ? <Siren size={16} /> : <CalendarClock size={16} />}{label}</b><br /><small>{p.distanceKm != null && `${t('gb.kmAway').replace('{km}', p.distanceKm)} · `}{t('gb.alert.tapOffer')}</small>
       </span>
     ), { duration: 15000 });
   });
 
   useSocketEvent('job:assigned', (p) => {
     playAlarm();
-    toast.success('Your offer was accepted! Head to the traveler.', { duration: 10000 });
-    systemNotify('Offer accepted', 'Head to the traveler now.', () => navigate(`/garage/requests/${p.requestId}`));
+    toast.success(t('gb.alert.accepted'), { duration: 10000 });
+    systemNotify(t('gb.alert.acceptedTitle'), t('gb.alert.acceptedBody'), () => navigate(`/garage/requests/${p.requestId}`));
     navigate(`/garage/requests/${p.requestId}`);
   });
 
   useSocketEvent('garage:kyc', (p) => {
-    toast(p.status === 'verified' ? 'Your garage KYC is verified' : `KYC status: ${p.status}`);
+    toast(p.status === 'verified' ? t('gb.alert.kycVerified') : t('gb.alert.kycStatus').replace('{status}', kycLabel(t, p.status)));
     refresh();
   });
 

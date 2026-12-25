@@ -87,7 +87,8 @@ export default function SosHome() {
     }
   };
 
-  const ctaLabel = !issue ? 'Choose the problem' : !position ? 'Finding your location…' : quoting ? 'Checking garages…' : !quote?.available ? 'No garage in range' : `Continue · pay ${money(quote.amount, quote.currency)}`;
+  const ctaLabel = !issue ? t('tv.sos.chooseProblem') : !position ? t('sos.locating') : quoting ? t('book.checking') : !quote?.available ? t('tv.sos.noGarage') : t('book.continue').replace('{amount}', money(quote.amount, quote.currency));
+  const [vehicleHintPre, vehicleHintPost] = t('tv.sos.addVehicleHint').split('{link}');
 
   return (
     <div className="map-screen">
@@ -97,8 +98,8 @@ export default function SosHome() {
         radiusKm={radiusKm}
         onPick={(p) => setPosition(p)}
         markers={[
-          ...(position ? [{ id: 'me', ...position, icon: 'me', popup: 'You are here' }] : []),
-          ...nearby.map((g) => ({ id: g._id, ...toLatLng(g.location), icon: g.isOnline ? 'garage' : 'garageOff', popup: <><b>{g.name}</b><br />{g.distanceKm} km · ★ {g.rating || 'New'}</> })),
+          ...(position ? [{ id: 'me', ...position, icon: 'me', popup: t('tv.sos.youAreHere') }] : []),
+          ...nearby.map((g) => ({ id: g._id, ...toLatLng(g.location), icon: g.isOnline ? 'garage' : 'garageOff', popup: <><b>{g.name}</b><br />{g.distanceKm} km · ★ {g.rating || t('tv.new')}</> })),
         ]}
       />
 
@@ -106,15 +107,15 @@ export default function SosHome() {
         <div className="map-note">
           <div className="banner warn" style={{ maxWidth: 520 }}>
             <span className="msg"><AlertTriangle size={18} className="icon-inline" /><span>{t('sos.active')}: <b>{t(`issue.${active.issueType}`)}</b></span></span>
-            <Link className="btn sm primary" to={`/app/requests/${active._id}`}>{active.status === 'awaiting_payment' ? 'Complete payment' : t('sos.view')}</Link>
+            <Link className="btn sm primary" to={`/app/requests/${active._id}`}>{active.status === 'awaiting_payment' ? t('tv.sos.completePayment') : t('sos.view')}</Link>
           </div>
         </div>
       )}
 
-      <section className="sheet" aria-label="Request roadside help">
+      <section className="sheet" aria-label={t('tv.sos.sheetLabel')}>
         <h2>{t('sos.title')}</h2>
 
-        <div className="chip-scroll" role="group" aria-label="What went wrong">
+        <div className="chip-scroll" role="group" aria-label={t('tv.sos.whatWrong')}>
           {SOS_ISSUES.map(({ key, Icon }) => (
             <button key={key} type="button" className={`pill ${issue === key ? 'on' : ''}`} onClick={() => setIssue(key)} aria-pressed={issue === key}>
               <span className="ico"><Icon size={17} /></span>{t(`issue.${key}`)}
@@ -125,30 +126,30 @@ export default function SosHome() {
         <div className="loc-row">
           <span className="dot"><MapPin size={16} /></span>
           <div className="txt">
-            <b>{landmark || (position ? 'Pinned location' : t('sos.locating'))}</b>
-            <small>{geoError && !position ? `${geoError}. Tap the map to set it.` : position ? `${position.lat.toFixed(4)}, ${position.lng.toFixed(4)} · tap the map to move the pin` : 'Tap the map to set your location'}</small>
+            <b>{landmark || (position ? t('tv.sos.pinned') : t('sos.locating'))}</b>
+            <small>{geoError && !position ? t('tv.sos.geoError').replace('{error}', geoError) : position ? t('tv.sos.movePin').replace('{coords}', `${position.lat.toFixed(4)}, ${position.lng.toFixed(4)}`) : t('tv.sos.tapToSet')}</small>
           </div>
-          <button className="btn ghost sm" onClick={locate} aria-label="Use my current location"><LocateFixed size={16} /></button>
+          <button className="btn ghost sm" onClick={locate} aria-label={t('tv.sos.useMyLocation')}><LocateFixed size={16} /></button>
         </div>
 
         <div aria-live="polite">
           {quoting && !quote ? (
-            <div className="fare-row"><small>Checking nearby garages…</small></div>
+            <div className="fare-row"><small>{t('book.checking')}</small></div>
           ) : !position ? null : quote?.available ? (
             <div className="fare-row">
-              <div><small>Advance (eSewa / Khalti QR)</small><span className="fare">{money(quote.amount, quote.currency)}</span></div>
-              <small style={{ textAlign: 'right' }}>Nearest garage {quote.distanceKm} km<br />{money(quote.perKmRate, quote.currency)} per km</small>
+              <div><small>{t('tv.sos.advance')}</small><span className="fare">{money(quote.amount, quote.currency)}</span></div>
+              <small style={{ textAlign: 'right' }}>{t('tv.sos.nearest').replace('{km}', quote.distanceKm)}<br />{t('fs.perKm').replace('{amount}', money(quote.perKmRate, quote.currency))}</small>
             </div>
           ) : (
             <div className="fare-row none">
-              <span>No verified garage within {quote?.radiusKm ?? radiusKm} km. You are not charged.</span>
-              {canWiden && <button className="link-btn" onClick={widen}>Search {settings.maxRadiusKm} km</button>}
+              <span>{t('tv.sos.noneInRange').replace('{km}', quote?.radiusKm ?? radiusKm)}</span>
+              {canWiden && <button className="link-btn" onClick={widen}>{t('tv.sos.searchWider').replace('{km}', settings.maxRadiusKm)}</button>}
             </div>
           )}
         </div>
 
         <button className={`cta ${ready ? 'pulse' : ''}`} disabled={sending || !ready} onClick={send}>
-          <Siren size={20} /> {sending ? 'Please wait…' : ctaLabel}
+          <Siren size={20} /> {sending ? t('book.wait') : ctaLabel}
         </button>
 
         {/* what happens after tapping the button */}
@@ -159,23 +160,23 @@ export default function SosHome() {
         </ol>
 
         <div className="row between">
-          <button className="link-btn ic" onClick={() => setShowMore(true)}><SlidersHorizontal size={15} /> Add details</button>
-          <Link to="/app/offline" className="muted ic" style={{ fontSize: '0.85rem' }}><WifiOff size={14} /> Offline SMS SOS</Link>
+          <button className="link-btn ic" onClick={() => setShowMore(true)}><SlidersHorizontal size={15} /> {t('tv.sos.addDetails')}</button>
+          <Link to="/app/offline" className="muted ic" style={{ fontSize: '0.85rem' }}><WifiOff size={14} /> {t('tv.sos.offlineSms')}</Link>
         </div>
       </section>
 
       {showMore && (
-        <Modal title="Add details" onClose={() => setShowMore(false)}>
+        <Modal title={t('tv.sos.addDetails')} onClose={() => setShowMore(false)}>
           <div className="stack">
             <label className="field">{t('nav.vehicles')}
               <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
-                <option value="">Not specified</option>
+                <option value="">{t('tv.sos.notSpecified')}</option>
                 {vehiclesRes?.vehicles?.map((v) => <option key={v._id} value={v._id}>{t(`vehicle.${v.type}`)} · {v.plate}</option>)}
               </select>
-              {!vehiclesRes?.vehicles?.length && <span className="hint"><Link to="/app/vehicles">Add a vehicle</Link> so mechanics can prepare.</span>}
+              {!vehiclesRes?.vehicles?.length && <span className="hint">{vehicleHintPre}<Link to="/app/vehicles">{t('tv.sos.addVehicle')}</Link>{vehicleHintPost}</span>}
             </label>
             <label className="field">{t('sos.landmark')}
-              <input value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="e.g. Near Mugling bridge" />
+              <input value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder={t('tv.sos.landmarkPh')} />
             </label>
             <label className="field">{t('sos.details')}
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} />
@@ -183,7 +184,7 @@ export default function SosHome() {
             <label className="field">{t('sos.photo')}
               <input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] || null)} />
             </label>
-            <button className="cta" onClick={() => setShowMore(false)}>Done</button>
+            <button className="cta" onClick={() => setShowMore(false)}>{t('tv.sos.done')}</button>
           </div>
         </Modal>
       )}

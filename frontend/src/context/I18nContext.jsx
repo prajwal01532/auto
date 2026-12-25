@@ -51,6 +51,10 @@ export function I18nProvider({ children }) {
 
   // keep <html lang> in step, so fonts, screen readers and the browser treat the page as Nepali or English
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  // tab title in the chosen language (the admin can rename the app in the CMS)
+  useEffect(() => {
+    document.title = overrides[lang]?.appName ?? dictionaries[lang]?.appName ?? 'Sahayog Auto';
+  }, [lang, overrides]);
 
   /** Apply content from the API (also called by the admin editor right after saving). */
   const applyContent = useCallback((content) => {

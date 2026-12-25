@@ -31,14 +31,14 @@ export default function OfflineMode() {
         <div>
           <Link to="/app" className="back-link"><ArrowLeft size={15} /> {t('nav.sos')}</Link>
           <h1>{t('nav.offline')}</h1>
-          <p>No mobile data? Use GPS and SMS instead.</p>
+          <p>{t('tv.offline.sub')}</p>
         </div>
-        <span className={`badge ${online ? 'ok' : 'danger'}`}>{online ? 'Online' : 'Offline'}</span>
+        <span className={`badge ${online ? 'ok' : 'danger'}`}>{online ? t('tv.online') : t('tv.offline')}</span>
       </div>
 
       <div className="stack">
         <div className="card stack">
-          <div className="step-head"><span className="num">1</span><h3>Send an SMS SOS</h3></div>
+          <div className="step-head"><span className="num">1</span><h3>{t('tv.offline.sendTitle')}</h3></div>
           <div className="chips">
             {SOS_ISSUES.map(({ key, sms: code, Icon }) => (
               <button key={code} className={`chip ${issue === code ? 'on' : ''}`} onClick={() => setIssue(code)}><Icon size={15} /> {t(`issue.${key}`)}</button>
@@ -47,34 +47,34 @@ export default function OfflineMode() {
           {pos ? (
             <>
               <code style={{ background: 'var(--soft)', padding: '0.6rem', borderRadius: 8 }}>{sms}</code>
-              <a className="sos-send" href={smsHref}><Smartphone size={22} /> Send SMS to {shortcode}</a>
-              {!position && <small className="muted">Using your last saved location ({error || 'GPS unavailable'}).</small>}
+              <a className="sos-send" href={smsHref}><Smartphone size={22} /> {t('tv.offline.sendTo').replace('{number}', shortcode)}</a>
+              {!position && <small className="muted">{t('tv.offline.lastSaved').replace('{reason}', error || t('tv.offline.gpsUnavailable'))}</small>}
             </>
           ) : (
-            <div className="banner warn"><span className="msg">Waiting for GPS… step outside or near a window.</span></div>
+            <div className="banner warn"><span className="msg">{t('tv.offline.waitGps')}</span></div>
           )}
         </div>
 
         <div className="card">
-          <div className="step-head"><span className="num">2</span><h3>Call a nearby garage</h3></div>
+          <div className="step-head"><span className="num">2</span><h3>{t('tv.offline.callTitle')}</h3></div>
           {cache?.garages?.length ? (
             <>
-              <small className="muted">Saved {dateTime(cache.generatedAt)} · top-rated within {cache.radiusKm} km</small>
+              <small className="muted">{t('tv.offline.savedAt').replace('{date}', dateTime(cache.generatedAt)).replace('{km}', cache.radiusKm)}</small>
               <div className="list mt">
                 {cache.garages.map((g) => (
                   <div key={g.phone + g.name} className="list-item">
                     <div className="lead"><MapPin size={18} /></div>
                     <div className="grow">
                       <div className="title">{g.name}</div>
-                      <small>★ {g.rating || 'New'} · {g.distanceKm} km{g.specializations?.length ? ` · ${g.specializations.map((s) => t(`spec.${s}`)).join(', ')}` : ''}</small>
+                      <small>★ {g.rating || t('tv.new')} · {g.distanceKm} km{g.specializations?.length ? ` · ${g.specializations.map((s) => t(`spec.${s}`)).join(', ')}` : ''}</small>
                     </div>
-                    <a className="btn ok sm" href={`tel:${g.phone}`}><Phone size={15} /> Call</a>
+                    <a className="btn ok sm" href={`tel:${g.phone}`}><Phone size={15} /> {t('tv.call')}</a>
                   </div>
                 ))}
               </div>
             </>
           ) : (
-            <p className="muted" style={{ margin: 0 }}>No saved garages yet. Open the SOS screen once while you have data and the app saves garages near you for offline use.</p>
+            <p className="muted" style={{ margin: 0 }}>{t('tv.offline.noSaved')}</p>
           )}
         </div>
       </div>

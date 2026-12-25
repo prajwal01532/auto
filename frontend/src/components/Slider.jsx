@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../context/I18nContext';
 
 const AUTOPLAY_MS = 5000;
 
@@ -13,6 +14,7 @@ function Cta({ slide }) {
 
 /** Touch-swipeable, auto-playing image carousel. */
 export default function Slider({ slides }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const startX = useRef(null);
@@ -37,12 +39,12 @@ export default function Slider({ slides }) {
   };
 
   return (
-    <div className="slider" role="region" aria-roledescription="carousel" aria-label="Highlights"
+    <div className="slider" role="region" aria-roledescription={t('cx.slider.carousel')} aria-label={t('cx.slider.label')}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
       onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(index - 1); if (e.key === 'ArrowRight') go(index + 1); }}>
       <div className="track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {slides.map((s, i) => (
-          <div key={s._id} className="slide" aria-hidden={i !== index} aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
+          <div key={s._id} className="slide" aria-hidden={i !== index} aria-roledescription={t('cx.slider.slide')} aria-label={t('cx.slider.position').replace('{n}', i + 1).replace('{total}', count)}>
             <img src={s.image.url} alt={s.title || ''} loading={i === 0 ? 'eager' : 'lazy'} draggable="false" />
             {(s.title || s.subtitle || s.ctaLabel) && (
               <div className="caption">
@@ -56,10 +58,10 @@ export default function Slider({ slides }) {
       </div>
       {count > 1 && (
         <>
-          <button className="nav-btn prev" onClick={() => go(index - 1)} aria-label="Previous slide"><ChevronLeft size={20} /></button>
-          <button className="nav-btn next" onClick={() => go(index + 1)} aria-label="Next slide"><ChevronRight size={20} /></button>
+          <button className="nav-btn prev" onClick={() => go(index - 1)} aria-label={t('cx.slider.prev')}><ChevronLeft size={20} /></button>
+          <button className="nav-btn next" onClick={() => go(index + 1)} aria-label={t('cx.slider.next')}><ChevronRight size={20} /></button>
           <div className="dots">
-            {slides.map((s, i) => <button key={s._id} className={i === index ? 'on' : ''} onClick={() => go(i)} aria-label={`Go to slide ${i + 1}`} aria-current={i === index} />)}
+            {slides.map((s, i) => <button key={s._id} className={i === index ? 'on' : ''} onClick={() => go(i)} aria-label={t('cx.slider.goTo').replace('{n}', i + 1)} aria-current={i === index} />)}
           </div>
         </>
       )}

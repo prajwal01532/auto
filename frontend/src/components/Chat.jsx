@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/I18nContext';
 import { useSocketEvent } from '../hooks/useSocketEvent';
 import { getSocket } from '../lib/socket';
 
 export default function Chat({ requestId, initial = [] }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState('');
   const boxRef = useRef(null);
@@ -23,7 +25,7 @@ export default function Chat({ requestId, initial = [] }) {
   return (
     <div>
       <div className="chat" ref={boxRef}>
-        {messages.length === 0 && <small className="muted">No messages yet.</small>}
+        {messages.length === 0 && <small className="muted">{t('cx.chat.noMessages')}</small>}
         {messages.map((m, i) => (
           <div key={i} className={`bubble ${String(m.from) === String(user?._id) ? 'me' : ''}`}>
             {m.text}
@@ -31,8 +33,8 @@ export default function Chat({ requestId, initial = [] }) {
         ))}
       </div>
       <form className="row" onSubmit={send} style={{ flexWrap: 'nowrap' }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message…" maxLength={1000} />
-        <button className="btn primary">Send</button>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('cx.chat.placeholder')} maxLength={1000} />
+        <button className="btn primary">{t('cx.chat.send')}</button>
       </form>
     </div>
   );

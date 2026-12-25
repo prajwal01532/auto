@@ -1,6 +1,7 @@
 import { Check, Copy, Download, ImageUp, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { useI18n } from '../context/I18nContext';
 import { useApi } from '../hooks/useApi';
 import api from '../lib/api';
 import { money } from '../lib/format';
@@ -10,14 +11,16 @@ const WALLETS = [
   { key: 'khalti', label: 'Khalti', color: '#5c2d91' },
 ];
 
+/** label: the full, already translated aria-label. */
 function CopyBtn({ value, label }) {
+  const { t } = useI18n();
   const [done, setDone] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(String(value)); } catch { /* older browsers: still show feedback */ }
     setDone(true);
     setTimeout(() => setDone(false), 1500);
   };
-  return <button type="button" className="btn ghost sm" onClick={copy} aria-label={`Copy ${label}`}>{done ? <Check size={15} /> : <Copy size={15} />}{done ? 'Copied' : 'Copy'}</button>;
+  return <button type="button" className="btn ghost sm" onClick={copy} aria-label={label}>{done ? <Check size={15} /> : <Copy size={15} />}{done ? t('cx.qr.copied') : t('cx.qr.copy')}</button>;
 }
 
 /** Cloudinary: force a download instead of opening the image. */
@@ -28,6 +31,7 @@ const downloadUrl = (url) => (url?.includes('/upload/') ? url.replace('/upload/'
  * purpose: 'advance' | 'service' | 'subscription'
  */
 export default function QrPay({ purpose, amount, currency = 'NPR', requestId, plan, submitLabel, onDone }) {
+  const { t } = useI18n();
   const { data } = useApi('/settings/public');
   const s = data?.settings;
   const [wallet, setWallet] = useState('esewa');
@@ -37,6 +41,8 @@ export default function QrPay({ purpose, amount, currency = 'NPR', requestId, pl
   const qr = s?.[`${wallet}Qr`]?.url;
   const number = s?.paymentNumber || '9749210465';
   const W = WALLETS.find((w) => w.key === wallet);
+  const step1 = t(qr ? 'cx.qr.step1Gallery' : 'cx.qr.step1').replace('{wallet}', W.label).split('{number}');
+  const step2 = t('cx.qr.step2').split('{amount}');
 
   const submit = async (e) => {
     e.preventDefault();
@@ -57,11 +63,11 @@ export default function QrPay({ purpose, amount, currency = 'NPR', requestId, pl
   return (
     <form className="qrpay" onSubmit={submit}>
       <div className="qrpay-amount">
-        <div><small>Amount to pay</small><span className="fare">{money(amount, currency)}</span></div>
-        <CopyBtn value={amount} label="amount" />
+        <div><small>{t('cx.qr.amountToPay')}</small><span className="fare">{money(amount, currency)}</span></div>
+        <CopyBtn value={amount} label={t('cx.qr.copyAmount')} />
       </div>
 
-      <div className="seg" role="tablist" aria-label="Wallet">
+      <div className="seg" role="tablist" aria-label={t('cx.qr.wallet')}>
         {WALLETS.map((w) => (
           <button key={w.key} type="button" role="tab" aria-selected={wallet === w.key} className={wallet === w.key ? 'on' : ''} onClick={() => setWallet(w.key)}>
             <span className="wallet-dot" style={{ background: w.color }} />{w.label}
@@ -70,7 +76,7 @@ export default function QrPay({ purpose, amount, currency = 'NPR', requestId, pl
       </div>
 
       <div className="qr-box">
-        {qr ? <img src={qr} alt={`${W.label} QR code`} /> : <div className="qr-missing"><QrCode size={40} /><small>Send to the {W.label} ID below</small></div>}
+        {qr ? <img src={qr} alt={t('cx.qr.qrAlt').replace('{wallet}', W.label)} /> : <div className="qr-missing"><QrCode size={40} /><small>{t('cx.qr.sendToId').replace('{wallet}', W.label)}</small></div>}
       </div>
 
       <div className="wallet-id">
@@ -79,27 +85,27 @@ export default function QrPay({ purpose, amount, currency = 'NPR', requestId, pl
           <b>{number}</b>
           {s?.paymentName && <small>{s.paymentName}</small>}
         </div>
-        <CopyBtn value={number} label="wallet number" />
+        <CopyBtn value={number} label={t('cx.qr.copyNumber')} />
       </div>
-      {qr && <a className="btn ghost sm block" href={downloadUrl(qr)} download><Download size={15} /> Save QR to gallery</a>}
+      {qr && <a className="btn ghost sm block" href={downloadUrl(qr)} download><Download size={15} /> {t('cx.qr.saveQr')}</a>}
 
       <ol className="qr-steps">
-        <li>Open your {W.label} app and scan the QR{qr ? ' (or choose it from your gallery)' : ''}, or send money to <b>{number}</b>.</li>
-        <li>Pay exactly <b>{money(amount, currency)}</b>.</li>
-        <li>Copy the transaction ID from the {W.label} receipt and paste it below.</li>
+        <li>{step1[0]}<b>{number}</b>{step1[1]}</li>
+        <li>{step2[0]}<b>{money(amount, currency)}</b>{step2[1]}</li>
+        <li>{t('cx.qr.step3').replace('{wallet}', W.label)}</li>
       </ol>
 
-      <label className="field">Transaction ID
-        <input value={transactionId} onChange={(e) => setTransactionId(e.target.value.trim())} placeholder={wallet === 'esewa' ? 'e.g. 0008ABC' : 'e.g. Ax7Kp2…'} required minLength={4} maxLength={60} autoComplete="off" />
+      <label className="field">{t('cx.qr.txnId')}
+        <input value={transactionId} onChange={(e) => setTransactionId(e.target.value.trim())} placeholder={t('cx.qr.example').replace('{sample}', wallet === 'esewa' ? '0008ABC' : 'Ax7Kp2…')} required minLength={4} maxLength={60} autoComplete="off" />
       </label>
       <label className="upload-row">
         <ImageUp size={18} />
-        <span>{proof ? proof.name : 'Add payment screenshot (recommended)'}</span>
+        <span>{proof ? proof.name : t('cx.qr.addProof')}</span>
         <input type="file" accept="image/*" onChange={(e) => setProof(e.target.files?.[0] || null)} />
       </label>
 
-      <button className="cta" disabled={busy || transactionId.length < 4}>{busy ? 'Submitting…' : submitLabel || `I have paid ${money(amount, currency)}`}</button>
-      <small className="muted center">We check every payment against our {W.label} statement. False payment details lead to cancellation and account suspension.</small>
+      <button className="cta" disabled={busy || transactionId.length < 4}>{busy ? t('cx.qr.submitting') : submitLabel || t('cx.qr.iPaid').replace('{amount}', money(amount, currency))}</button>
+      <small className="muted center">{t('cx.qr.warning').replace('{wallet}', W.label)}</small>
     </form>
   );
 }

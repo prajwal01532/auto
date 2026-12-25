@@ -41,14 +41,14 @@ export default function Prices() {
     setEstimates((garage.estimates || []).map((e) => ({ ...e })));
   }, [garage]);
 
-  if (!garage) return <div className="card"><p>Register your garage first.</p></div>;
+  if (!garage) return <div className="card"><p>{t('ga.prices.registerFirst')}</p></div>;
 
   const update = (i, k, v) => setItems(items.map((it, idx) => (idx === i ? { ...it, [k]: v } : it)));
   const addStarter = () => {
     const have = new Set(items.map((i) => `${i.kind}|${i.name}|${i.vehicle}`));
     const add = STARTER.filter((s) => !have.has(`${s.kind}|${s.name}|${s.vehicle}`)).map((s) => ({ ...blank(), ...s }));
     setItems([...items, ...add]);
-    toast(`${add.length} common items added. Fill in brand and prices, delete what you don't offer.`);
+    toast(t('ga.prices.starterAdded').replace('{n}', add.length));
   };
   const setEst = (key, k, v) => {
     const found = estimates.find((e) => e.issueType === key);
@@ -58,11 +58,11 @@ export default function Prices() {
   const save = async () => {
     const rateCard = items.filter((i) => i.name.trim());
     for (const i of rateCard) {
-      if (i.priceMin === '' || i.priceMin == null) return toast.error(`Enter a price for "${i.name}"`);
-      if (Number(i.priceMax || i.priceMin) < Number(i.priceMin)) return toast.error(`"${i.name}": max price is lower than min`);
+      if (i.priceMin === '' || i.priceMin == null) return toast.error(t('ga.prices.errPrice').replace('{name}', i.name));
+      if (Number(i.priceMax || i.priceMin) < Number(i.priceMin)) return toast.error(t('ga.prices.errItemRange').replace('{name}', i.name));
     }
     const est = estimates.filter((e) => e.min !== '' && e.min != null);
-    for (const e of est) if (Number(e.max || e.min) < Number(e.min)) return toast.error(`${jobLabel(t, e.issueType)}: max is lower than min`);
+    for (const e of est) if (Number(e.max || e.min) < Number(e.min)) return toast.error(t('ga.prices.errJobRange').replace('{job}', jobLabel(t, e.issueType)));
     setBusy(true);
     try {
       const res = await api.patch('/garages/me', {
@@ -70,7 +70,7 @@ export default function Prices() {
         estimates: est.map((e) => ({ issueType: e.issueType, min: Number(e.min), max: Number(e.max === '' || e.max == null ? e.min : e.max) })),
       });
       setGarage(res.garage);
-      toast.success('Price list published');
+      toast.success(t('ga.prices.published'));
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -78,60 +78,62 @@ export default function Prices() {
     }
   };
 
+  const [emptyA, emptyB] = t('ga.prices.empty').split('{btn}');
+
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Price list</h1>
-          <p>Travelers see these prices on your profile. On a bill, a listed item must stay inside its price range; anything else is marked "not on price list".</p>
+          <h1>{t('ga.prices.title')}</h1>
+          <p>{t('ga.prices.lead')}</p>
         </div>
-        <button className="btn primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Publish prices'}</button>
+        <button className="btn primary" onClick={save} disabled={busy}>{busy ? t('ga.saving') : t('ga.prices.publish')}</button>
       </div>
 
       <div className="split">
         <div className="card stack">
           <div className="card-title">
-            <h3 className="ic"><Tags size={18} />Parts & labour ({items.length})</h3>
-            <button className="btn ghost sm" onClick={addStarter}>Add common items</button>
+            <h3 className="ic"><Tags size={18} />{t('ga.prices.partsCount').replace('{n}', items.length)}</h3>
+            <button className="btn ghost sm" onClick={addStarter}>{t('ga.prices.addCommon')}</button>
           </div>
-          <small className="muted">Same price? Fill only the first box. Price depends on size/brand? Give a min and max.</small>
-          {items.length === 0 && <p className="muted">No items yet. Tap <b>Add common items</b> to start quickly.</p>}
+          <small className="muted">{t('ga.prices.hint')}</small>
+          {items.length === 0 && <p className="muted">{emptyA}<b>{t('ga.prices.addCommon')}</b>{emptyB}</p>}
           {items.map((it, i) => (
             <div key={it._id || i} className="rate-edit">
               <div className="row nowrap">
-                <select value={it.kind} onChange={(e) => update(i, 'kind', e.target.value)} aria-label="Type" style={{ flex: '0 0 96px' }}>
-                  <option value="part">Part</option><option value="labor">Labour</option>
+                <select value={it.kind} onChange={(e) => update(i, 'kind', e.target.value)} aria-label={t('ga.prices.type')} style={{ flex: '0 0 96px' }}>
+                  <option value="part">{t('ga.part')}</option><option value="labor">{t('ga.labour')}</option>
                 </select>
-                <input value={it.name} onChange={(e) => update(i, 'name', e.target.value)} placeholder={it.kind === 'part' ? 'Part, e.g. Tubeless tyre 90/90-17' : 'Job, e.g. Wheel alignment'} aria-label="Name" style={{ flex: 1, minWidth: 0 }} />
-                <button type="button" className="btn ghost sm" onClick={() => setItems(items.filter((_, idx) => idx !== i))} aria-label="Remove"><Trash2 size={15} /></button>
+                <input value={it.name} onChange={(e) => update(i, 'name', e.target.value)} placeholder={it.kind === 'part' ? t('ga.prices.partPh') : t('ga.prices.jobPh')} aria-label={t('ga.prices.name')} style={{ flex: 1, minWidth: 0 }} />
+                <button type="button" className="btn ghost sm" onClick={() => setItems(items.filter((_, idx) => idx !== i))} aria-label={t('ga.prices.remove')}><Trash2 size={15} /></button>
               </div>
               <div className="rate-edit-grid">
-                <input value={it.brand} onChange={(e) => update(i, 'brand', e.target.value)} placeholder={it.kind === 'part' ? 'Brand / company, e.g. MRF' : 'Note (optional)'} aria-label="Brand" />
-                <select value={it.vehicle} onChange={(e) => update(i, 'vehicle', e.target.value)} aria-label="Vehicle">
-                  {RATE_VEHICLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                <input value={it.brand} onChange={(e) => update(i, 'brand', e.target.value)} placeholder={it.kind === 'part' ? t('ga.prices.brandPh') : t('ga.prices.notePh')} aria-label={t('ga.prices.brand')} />
+                <select value={it.vehicle} onChange={(e) => update(i, 'vehicle', e.target.value)} aria-label={t('ga.prices.vehicle')}>
+                  {RATE_VEHICLES.map(([k]) => <option key={k} value={k}>{t(`ga.rv.${k}`)}</option>)}
                 </select>
-                <input type="number" min="0" inputMode="numeric" value={it.priceMin} onChange={(e) => update(i, 'priceMin', e.target.value)} placeholder="Price NPR" aria-label="Minimum price" />
-                <input type="number" min="0" inputMode="numeric" value={it.priceMax} onChange={(e) => update(i, 'priceMax', e.target.value)} placeholder="Max (optional)" aria-label="Maximum price" />
+                <input type="number" min="0" inputMode="numeric" value={it.priceMin} onChange={(e) => update(i, 'priceMin', e.target.value)} placeholder={t('ga.prices.pricePh')} aria-label={t('ga.prices.minAria')} />
+                <input type="number" min="0" inputMode="numeric" value={it.priceMax} onChange={(e) => update(i, 'priceMax', e.target.value)} placeholder={t('ga.prices.maxPh')} aria-label={t('ga.prices.maxAria')} />
               </div>
             </div>
           ))}
-          <button type="button" className="btn ghost" onClick={() => setItems([...items, blank()])}><Plus size={16} />Add item</button>
+          <button type="button" className="btn ghost" onClick={() => setItems([...items, blank()])}><Plus size={16} />{t('ga.prices.addItem')}</button>
         </div>
 
         <div className="card stack">
-          <h3 className="ic" style={{ margin: 0 }}><Wrench size={18} />Typical cost by job</h3>
-          <small className="muted">Usual parts + labour for each job (travel fee is added separately). Shown on your profile and pre-filled in your offers.</small>
+          <h3 className="ic" style={{ margin: 0 }}><Wrench size={18} />{t('ga.prices.byJob')}</h3>
+          <small className="muted">{t('ga.prices.byJobHint')}</small>
           {JOB_TYPES.map((key) => {
             const e = estimates.find((x) => x.issueType === key) || {};
             return (
               <div key={key} className="est-row">
                 <span>{jobLabel(t, key)}</span>
-                <input type="number" min="0" inputMode="numeric" placeholder="Min" value={e.min ?? ''} onChange={(ev) => setEst(key, 'min', ev.target.value)} aria-label={`${key} minimum`} />
-                <input type="number" min="0" inputMode="numeric" placeholder="Max" value={e.max ?? ''} onChange={(ev) => setEst(key, 'max', ev.target.value)} aria-label={`${key} maximum`} />
+                <input type="number" min="0" inputMode="numeric" placeholder={t('ga.min')} value={e.min ?? ''} onChange={(ev) => setEst(key, 'min', ev.target.value)} aria-label={t('ga.prices.jobMinAria').replace('{job}', jobLabel(t, key))} />
+                <input type="number" min="0" inputMode="numeric" placeholder={t('ga.max')} value={e.max ?? ''} onChange={(ev) => setEst(key, 'max', ev.target.value)} aria-label={t('ga.prices.jobMaxAria').replace('{job}', jobLabel(t, key))} />
               </div>
             );
           })}
-          <button className="btn primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Publish prices'}</button>
+          <button className="btn primary" onClick={save} disabled={busy}>{busy ? t('ga.saving') : t('ga.prices.publish')}</button>
         </div>
       </div>
     </>

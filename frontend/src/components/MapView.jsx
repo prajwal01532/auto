@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { useEffect } from 'react';
 import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { useI18n } from '../context/I18nContext';
 
 const pin = (color) =>
   L.divIcon({ className: '', html: `<div class="marker-pin" style="background:${color}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
@@ -43,7 +44,8 @@ function ClickHandler({ onPick }) {
  * fit: zoom out to show every marker (overrides follow)
  */
 export default function MapView({ center, zoom = 13, markers = [], lines = [], radiusKm, onPick, className = '', follow = true, fit = false }) {
-  if (!center) return <div className={`map ${className}`} style={{ display: 'grid', placeItems: 'center', color: '#64748b' }}>Waiting for location…</div>;
+  const { t } = useI18n();
+  if (!center) return <div className={`map ${className}`} style={{ display: 'grid', placeItems: 'center', color: '#64748b' }}>{t('cx.map.waiting')}</div>;
   return (
     <MapContainer center={[center.lat, center.lng]} zoom={zoom} className={`map ${className}`} scrollWheelZoom={false}>
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

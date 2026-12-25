@@ -10,9 +10,11 @@ import api from '../../lib/api';
 import { jobLabel } from '../../lib/constants';
 import { dateOnly, dateTime, money } from '../../lib/format';
 
-const METHOD = { esewa: 'eSewa', khalti: 'Khalti', bank: 'Bank' };
+const METHOD = { esewa: 'eSewa', khalti: 'Khalti', bank: 'gb.earn.bank' };
+const methodName = (t, m) => (m === 'bank' ? t(METHOD.bank) : METHOD[m]);
 
 function PayoutAccount({ account, onSaved }) {
+  const { t } = useI18n();
   const [form, setForm] = useState({ method: 'esewa', accountName: '', accountNumber: '', bankName: '' });
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (account?.method) setForm({ method: account.method, accountName: account.accountName, accountNumber: account.accountNumber, bankName: account.bankName || '' }); }, [account]);
@@ -23,7 +25,7 @@ function PayoutAccount({ account, onSaved }) {
     try {
       const res = await api.patch('/garages/me', { payout: form });
       onSaved(res.garage);
-      toast.success('Payout account saved');
+      toast.success(t('gb.earn.saved'));
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -32,17 +34,17 @@ function PayoutAccount({ account, onSaved }) {
   };
   return (
     <form className="card stack" onSubmit={save}>
-      <h3 className="ic" style={{ margin: 0 }}><Landmark size={18} />Payout account</h3>
-      <small className="muted">Where Sahayog sends your share of the money travelers pay by QR.</small>
+      <h3 className="ic" style={{ margin: 0 }}><Landmark size={18} />{t('gb.earn.account')}</h3>
+      <small className="muted">{t('gb.earn.accountHint')}</small>
       <div className="chips">
-        {Object.entries(METHOD).map(([k, l]) => <button type="button" key={k} className={`chip ${form.method === k ? 'on' : ''}`} onClick={() => setForm({ ...form, method: k })}>{l}</button>)}
+        {Object.keys(METHOD).map((k) => <button type="button" key={k} className={`chip ${form.method === k ? 'on' : ''}`} onClick={() => setForm({ ...form, method: k })}>{methodName(t, k)}</button>)}
       </div>
       <div className="form-grid">
-        <label className="field">Account holder name<input required value={form.accountName} onChange={set('accountName')} /></label>
-        <label className="field">{form.method === 'bank' ? 'Account number' : `${METHOD[form.method]} ID (mobile number)`}<input required value={form.accountNumber} onChange={set('accountNumber')} inputMode={form.method === 'bank' ? 'text' : 'numeric'} /></label>
-        {form.method === 'bank' && <label className="field">Bank name & branch<input required value={form.bankName} onChange={set('bankName')} /></label>}
+        <label className="field">{t('gb.earn.holder')}<input required value={form.accountName} onChange={set('accountName')} /></label>
+        <label className="field">{form.method === 'bank' ? t('gb.earn.accNo') : t('gb.earn.walletId').replace('{method}', METHOD[form.method])}<input required value={form.accountNumber} onChange={set('accountNumber')} inputMode={form.method === 'bank' ? 'text' : 'numeric'} /></label>
+        {form.method === 'bank' && <label className="field">{t('gb.earn.bankName')}<input required value={form.bankName} onChange={set('bankName')} /></label>}
       </div>
-      <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save account'}</button>
+      <button className="btn primary" disabled={busy}>{busy ? t('gb.saving') : t('gb.earn.saveAccount')}</button>
     </form>
   );
 }
@@ -52,55 +54,55 @@ export default function Earnings() {
   const { setGarage } = useAuth();
   const { data, loading } = useApi('/garages/me/earnings');
   const payouts = useApi('/garages/me/payouts');
-  useSocketEvent('garage:payout', (p) => { toast.success(`Payout received: ${money(p.amount)}`); payouts.reload(); });
+  useSocketEvent('garage:payout', (p) => { toast.success(t('gb.earn.payoutReceived').replace('{amount}', money(p.amount))); payouts.reload(); });
   if ((loading && !data) || !payouts.data) return <Spinner />;
   const { today, month, allTime, daily } = data;
   const { ledger, account } = payouts.data;
 
   return (
     <>
-      <div className="page-head"><div><h1>Earnings</h1><p>Net of platform commission.</p></div></div>
+      <div className="page-head"><div><h1>{t('nav.earnings')}</h1><p>{t('gb.earn.sub')}</p></div></div>
       <div className="grid grid-3 mb">
-        <Stat label="Today" value={money(today.net)} sub={`${today.jobs} jobs · gross ${money(today.gross)}`} />
-        <Stat label="This month" value={money(month.net)} sub={`${month.jobs} jobs · gross ${money(month.gross)}`} />
-        <Stat label="All time" value={money(allTime.net)} sub={`${allTime.jobs} jobs · commission ${money(allTime.commission)}`} />
+        <Stat label={t('book.today')} value={money(today.net)} sub={t('gb.earn.grossSub').replace('{n}', today.jobs).replace('{amount}', money(today.gross))} />
+        <Stat label={t('gb.thisMonth')} value={money(month.net)} sub={t('gb.earn.grossSub').replace('{n}', month.jobs).replace('{amount}', money(month.gross))} />
+        <Stat label={t('gb.earn.allTime')} value={money(allTime.net)} sub={t('gb.earn.commSub').replace('{n}', allTime.jobs).replace('{amount}', money(allTime.commission))} />
       </div>
 
       <div className="card mb payout-summary">
-        <h3 className="ic"><HandCoins size={18} />Payouts from Sahayog</h3>
+        <h3 className="ic"><HandCoins size={18} />{t('gb.earn.payouts')}</h3>
         <div className="kv">
-          <div><b className={ledger.balance > 0 ? 'text-ok' : ''}>{money(ledger.balance)}</b><span>{ledger.balance < 0 ? 'You owe (commission on cash jobs)' : 'To be paid to you'}</span></div>
-          <div><b>{money(ledger.paidOut)}</b><span>Paid to you so far</span></div>
-          <div><b>{money(ledger.collected)}</b><span>Collected by QR for your jobs</span></div>
-          <div><b>{money(ledger.cashWithGarage)}</b><span>Cash you collected</span></div>
+          <div><b className={ledger.balance > 0 ? 'text-ok' : ''}>{money(ledger.balance)}</b><span>{ledger.balance < 0 ? t('gb.earn.owe') : t('gb.earn.toPay')}</span></div>
+          <div><b>{money(ledger.paidOut)}</b><span>{t('gb.earn.paidOut')}</span></div>
+          <div><b>{money(ledger.collected)}</b><span>{t('gb.earn.collected')}</span></div>
+          <div><b>{money(ledger.cashWithGarage)}</b><span>{t('gb.earn.cash')}</span></div>
         </div>
-        {ledger.pendingVerification > 0 && <div className="banner info mt">{money(ledger.pendingVerification)} more is waiting for payment verification.</div>}
-        {!account?.method && <div className="banner warn mt">Add your payout account below so we can send your money.</div>}
+        {ledger.pendingVerification > 0 && <div className="banner info mt">{t('gb.earn.pendingVerify').replace('{amount}', money(ledger.pendingVerification))}</div>}
+        {!account?.method && <div className="banner warn mt">{t('gb.earn.addAccount')}</div>}
       </div>
 
       <div className="split">
         <div className="stack">
           <div className="card">
-            <h3>Job settlement</h3>
-            {ledger.jobs.length === 0 ? <p className="muted">No finished jobs yet.</p> : (
+            <h3>{t('gb.earn.settlement')}</h3>
+            {ledger.jobs.length === 0 ? <p className="muted">{t('gb.earn.noJobs')}</p> : (
               <div className="rate-list">
                 {ledger.jobs.map((j) => (
                   <div key={j.request} className="rate-row">
                     <div className="rate-name">
                       <b>{jobLabel(t, j.title)} <small className="muted">· {dateOnly(j.date)}</small></b>
                       <small>
-                        {j.status === 'cancelled' ? 'Cancelled after you were hired · ' : j.total ? `Bill ${money(j.total)} · ` : ''}
-                        QR {money(j.collected)}{j.pending > 0 && ` (+${money(j.pending)} verifying)`}{j.cash ? ` · cash ${money(j.cash)}` : ''} · commission {money(j.commission)}
+                        {j.status === 'cancelled' ? `${t('gb.earn.cancelledHired')} · ` : j.total ? `${t('gb.earn.bill').replace('{amount}', money(j.total))} · ` : ''}
+                        {t('gb.earn.qr').replace('{amount}', money(j.collected))}{j.pending > 0 && ` ${t('gb.earn.verifyingAmt').replace('{amount}', money(j.pending))}`}{j.cash ? ` · ${t('gb.earn.cashAmt').replace('{amount}', money(j.cash))}` : ''} · {t('gb.earn.commAmt').replace('{amount}', money(j.commission))}
                       </small>
                     </div>
-                    <div style={{ textAlign: 'right' }}><span className="rate-price">{j.pending > 0 ? '—' : money(j.owed)}</span><br /><small className="muted">{j.pending > 0 ? 'verifying' : 'your share'}</small></div>
+                    <div style={{ textAlign: 'right' }}><span className="rate-price">{j.pending > 0 ? '—' : money(j.owed)}</span><br /><small className="muted">{j.pending > 0 ? t('gb.earn.verifying') : t('gb.earn.share')}</small></div>
                   </div>
                 ))}
               </div>
             )}
           </div>
           <div className="card">
-            <h3>Last 30 days (net)</h3>
+            <h3>{t('gb.earn.last30')}</h3>
             <BarChart data={daily} valueKey="net" format={(v) => money(v)} />
             <div className="row between"><small>{daily[0]?._id}</small><small>{daily[daily.length - 1]?._id}</small></div>
           </div>
@@ -108,12 +110,12 @@ export default function Earnings() {
         <div className="stack">
           <PayoutAccount account={account} onSaved={(g) => { setGarage(g); payouts.reload(); }} />
           <div className="card">
-            <h3>Payout history</h3>
-            {payouts.data.payouts.length === 0 ? <p className="muted">No payouts yet.</p> : (
+            <h3>{t('gb.earn.history')}</h3>
+            {payouts.data.payouts.length === 0 ? <p className="muted">{t('gb.earn.noPayouts')}</p> : (
               <div className="rate-list">
                 {payouts.data.payouts.map((p) => (
                   <div key={p._id} className="rate-row">
-                    <div className="rate-name"><b>{money(p.amount)}</b><small>{METHOD[p.method]} {p.accountNumber} · Txn {p.transactionId}{p.note && ` · ${p.note}`}</small></div>
+                    <div className="rate-name"><b>{money(p.amount)}</b><small>{methodName(t, p.method)} {p.accountNumber} · {t('gb.earn.txn').replace('{id}', p.transactionId)}{p.note && ` · ${p.note}`}</small></div>
                     <small className="muted">{dateTime(p.createdAt)}</small>
                   </div>
                 ))}

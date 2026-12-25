@@ -40,7 +40,7 @@ export default function AdminLogin() {
     <PublicNav />
     <div className="auth-wrap with-nav">
       <div className="auth-hero">
-        <div className="logo"><span className="badge brand ic"><ShieldCheck size={14} /> Admin</span></div>
+        <div className="logo"><span className="badge brand ic"><ShieldCheck size={14} /> {t('cx.role.admin')}</span></div>
         <h1>{t('admin.title')}</h1>
         <p>{t('admin.sub')}</p>
       </div>

@@ -9,7 +9,7 @@ import { useApi } from '../../hooks/useApi';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import api from '../../lib/api';
 import { DOORSTEP_SERVICES } from '../../lib/constants';
-import { money } from '../../lib/format';
+import { localeDate, money } from '../../lib/format';
 
 const MIN_LEAD_MS = 2 * 3600000; // bookings start at least 2 hours from now
 const pad = (n) => String(n).padStart(2, '0');
@@ -33,7 +33,7 @@ function quickSlots() {
 }
 
 export default function Doorstep() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { position, setPosition } = useGeolocation();
   const { data: vehicles } = useApi('/vehicles');
@@ -46,7 +46,6 @@ export default function Doorstep() {
   const [quoting, setQuoting] = useState(false);
   const [busy, setBusy] = useState(false);
   const slots = useMemo(() => quickSlots(), []);
-  const locale = lang === 'ne' ? 'ne-NP' : 'en-GB';
 
   useEffect(() => {
     if (!position) return undefined;
@@ -81,10 +80,10 @@ export default function Doorstep() {
     }
   };
 
-  const timeLabel = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const slotLabel = (s) => `${s.day === 'today' ? t('book.today') : s.day === 'tomorrow' ? t('book.tomorrow') : s.d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(s.d)}`;
+  const timeLabel = (d) => localeDate(d, { hour: '2-digit', minute: '2-digit' });
+  const slotLabel = (s) => `${s.day === 'today' ? t('book.today') : s.day === 'tomorrow' ? t('book.tomorrow') : localeDate(s.d, { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(s.d)}`;
   const when = scheduledAt ? new Date(scheduledAt) : null;
-  const whenText = when && !Number.isNaN(when.getTime()) ? `${when.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(when)}` : null;
+  const whenText = when && !Number.isNaN(when.getTime()) ? `${localeDate(when, { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(when)}` : null;
 
   const done = [true, Boolean(position), Boolean(whenText), Boolean(quote?.available)];
   const ServiceIcon = DOORSTEP_SERVICES.find((s) => s.key === service)?.Icon || Wrench;

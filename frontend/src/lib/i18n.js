@@ -1,4 +1,9 @@
 import { siteEn, siteNe } from './i18n-site';
+import * as garageJobs from './i18n/garageJobs';
+import * as garageAccount from './i18n/garageAccount';
+import * as traveler from './i18n/traveler';
+import * as adminMain from './i18n/adminMain';
+import * as common from './i18n/common';
 
 export const dictionaries = {
   en: {
@@ -16,30 +21,41 @@ export const dictionaries = {
     'service.minor_repair.desc': 'Dents & scratches, mirror/wiper/headlight, fuse & wiring, brake pads.',
     'service.battery_tire.desc': 'Jump-start, new battery with warranty, puncture repair, tire rotation.',
     'service.pre_trip_audit.desc': '25-point brakes, tires, battery & cooling check before long drives.',
-    'status.awaiting_payment': 'Advance payment pending', 'status.pending_review': 'Verifying', 'status.open': 'Waiting for offers', 'status.assigned': 'Mechanic assigned', 'status.en_route': 'On the way', 'status.in_progress': 'Work in progress', 'status.invoiced': 'Bill ready', 'status.completed': 'Completed', 'status.cancelled': 'Cancelled', 'status.expired': 'Expired',
+    'status.awaiting_payment': 'Advance payment pending', 'status.pending_review': 'Verifying', 'geo.unsupported': 'This device cannot share its location.', 'geo.denied': 'Location permission is off. Allow it in your browser, or tap the map.', 'geo.unavailable': 'Could not find your location. Tap the map to set it.', 'geo.timeout': 'Finding your location took too long. Try again or tap the map.', 'status.open': 'Waiting for offers', 'status.assigned': 'Mechanic assigned', 'status.en_route': 'On the way', 'status.in_progress': 'Work in progress', 'status.invoiced': 'Bill ready', 'status.completed': 'Completed', 'status.cancelled': 'Cancelled', 'status.expired': 'Expired',
     'vehicle.bike': 'Bike', 'vehicle.car': 'Car', 'vehicle.suv': 'SUV', 'vehicle.ev': 'EV', 'vehicle.truck': 'Heavy Truck',
     'spec.two_wheeler': '2-Wheeler', 'spec.four_wheeler': '4-Wheeler', 'spec.ev': 'EV', 'spec.towing': 'Towing',
     'reminder.bluebook': 'Bluebook renewal', 'reminder.pollution': 'Pollution (Green Sticker)', 'reminder.servicing': 'Periodic servicing', 'reminder.insurance': 'Insurance renewal', 'reminder.custom': 'Other',
     'offline.banner': 'You are offline — SMS SOS and cached garages are available.', 'offline.open': 'Open Offline Mode',
     ...siteEn,
+    ...garageJobs.en,
+    ...garageAccount.en,
+    ...traveler.en,
+    ...adminMain.en,
+    ...common.en,
     'req.offers': 'Offers', 'req.accept': 'Accept', 'req.otpTitle': 'Arrival OTP', 'req.otpHelp': 'Share this code with the mechanic only when they arrive.', 'req.pay': 'Pay', 'req.payEsewa': 'Pay with eSewa', 'req.payCash': 'Pay cash / QR to mechanic', 'req.review': 'Rate your mechanic', 'req.chat': 'Chat',
   },
   ne: {
     appName: 'सहयोग अटो',
     tagline: '२४/७ राजमार्ग उद्धार र घरमै गाडी सेवा',
     login: 'लगइन', logout: 'लगआउट', continue: 'जारी राख्नुहोस्', cancel: 'रद्द', save: 'सेभ', delete: 'हटाउनुहोस्', edit: 'सम्पादन', add: 'थप्नुहोस्', back: 'पछाडि', loading: 'लोड हुँदैछ…', submit: 'पेश गर्नुहोस्', close: 'बन्द',
-    'nav.sos': 'SOS', 'nav.requests': 'अनुरोध', 'nav.doorstep': 'सेवा', 'nav.glovebox': 'सम्झना', 'nav.vehicles': 'सवारी', 'nav.offline': 'अफलाइन मोड', 'nav.garages': 'ग्यारेज', 'nav.chats': 'च्याट', 'nav.prices': 'मूल्य सूची', 'nav.payouts': 'भुक्तानी',
+    'nav.sos': 'SOS', 'nav.requests': 'अनुरोध', 'nav.doorstep': 'सेवा', 'nav.glovebox': 'सम्झना', 'nav.vehicles': 'सवारी', 'nav.offline': 'अफलाइन मोड', 'nav.garages': 'ग्यारेज', 'nav.chats': 'च्याट', 'nav.prices': 'मूल्य सूची', 'nav.payouts': 'ग्यारेज भुक्तानी',
     'nav.dashboard': 'ड्यासबोर्ड', 'nav.jobs': 'कामहरू', 'nav.earnings': 'आम्दानी', 'nav.subscription': 'सदस्यता', 'nav.profile': 'ग्यारेज प्रोफाइल',
-    'nav.kyc': 'KYC', 'nav.allRequests': 'अनुरोधहरू', 'nav.users': 'प्रयोगकर्ता', 'nav.payments': 'भुक्तानी', 'nav.settings': 'सेटिङ', 'nav.slides': 'स्लाइड', 'nav.content': 'वेबसाइट',
+    'nav.kyc': 'KYC', 'nav.allRequests': 'अनुरोधहरू', 'nav.users': 'प्रयोगकर्ता', 'nav.payments': 'प्राप्त भुक्तानी', 'nav.settings': 'सेटिङ', 'nav.slides': 'स्लाइड', 'nav.content': 'वेबसाइट',
     'auth.phone': 'मोबाइल नम्बर', 'auth.sendOtp': 'OTP पठाउनुहोस्', 'auth.otp': '४ अंकको OTP', 'auth.verify': 'प्रमाणित गर्नुहोस्', 'auth.iam': 'म', 'auth.traveler': 'सवारी चालक', 'auth.garage': 'ग्यारेज साझेदार', 'auth.name': 'तपाईंको नाम (ऐच्छिक)',
     'sos.title': 'बाटोमा सहयोग चाहियो?', 'sos.subtitle': 'समस्या छान्नुहोस्, eSewa वा Khalti QR बाट सानो अग्रिम तिर्नुहोस्, नजिकका प्रमाणित ग्यारेजलाई खबर जान्छ।', 'sos.location': 'तपाईंको स्थान', 'sos.locating': 'GPS स्थान खोज्दै…', 'sos.radius': 'खोज दायरा', 'sos.landmark': 'नजिकको चिनारी / राजमार्ग किमी', 'sos.details': 'थप विवरण (ऐच्छिक)', 'sos.photo': 'फोटो', 'sos.voice': 'आवाज सन्देश (१५ सेकेन्ड)', 'sos.send': 'SOS पठाउनुहोस्', 'sos.nearby': 'नजिकै प्रमाणित ग्यारेज', 'sos.active': 'तपाईंको सक्रिय अनुरोध छ', 'sos.view': 'अनुरोध हेर्नुहोस्',
     'issue.flat_tire': 'टायर पन्चर', 'issue.dead_battery': 'ब्याट्री डाउन', 'issue.engine_trouble': 'इन्जिन समस्या', 'issue.overheating': 'ओभरहिटिङ', 'issue.towing': 'टोइङ चाहियो', 'issue.out_of_fuel': 'इन्धन सकियो', 'issue.other': 'अन्य',
     'service.periodic_servicing': 'नियमित सर्भिसिङ', 'service.minor_repair': 'सानो मर्मत', 'service.battery_tire': 'ब्याट्री र टायर', 'service.pre_trip_audit': 'यात्रा अघि जाँच',
-    'status.awaiting_payment': 'अग्रिम भुक्तानी बाँकी', 'status.pending_review': 'जाँच हुँदै', 'status.open': 'प्रस्ताव पर्खँदै', 'status.assigned': 'मिस्त्री तोकियो', 'status.en_route': 'बाटोमा', 'status.in_progress': 'काम हुँदैछ', 'status.invoiced': 'बिल तयार', 'status.completed': 'सम्पन्न', 'status.cancelled': 'रद्द', 'status.expired': 'म्याद सकियो',
+    'status.awaiting_payment': 'अग्रिम भुक्तानी बाँकी', 'status.pending_review': 'जाँच हुँदै', 'geo.unsupported': 'यो उपकरणले स्थान दिन सक्दैन।', 'geo.denied': 'स्थान अनुमति बन्द छ। ब्राउजरमा अनुमति दिनुहोस् वा नक्सामा थिच्नुहोस्।', 'geo.unavailable': 'तपाईंको स्थान फेला परेन। नक्सामा थिचेर सेट गर्नुहोस्।', 'geo.timeout': 'स्थान खोज्न धेरै समय लाग्यो। फेरि प्रयास गर्नुहोस् वा नक्सामा थिच्नुहोस्।', 'status.open': 'प्रस्ताव पर्खँदै', 'status.assigned': 'मिस्त्री तोकियो', 'status.en_route': 'बाटोमा', 'status.in_progress': 'काम हुँदैछ', 'status.invoiced': 'बिल तयार', 'status.completed': 'सम्पन्न', 'status.cancelled': 'रद्द', 'status.expired': 'म्याद सकियो',
+    'spec.two_wheeler': 'दुईपाङ्ग्रे', 'spec.four_wheeler': 'चारपाङ्ग्रे', 'spec.ev': 'EV', 'spec.towing': 'टोइङ',
     'vehicle.bike': 'बाइक', 'vehicle.car': 'कार', 'vehicle.suv': 'SUV', 'vehicle.ev': 'EV', 'vehicle.truck': 'ट्रक',
     'reminder.bluebook': 'ब्लुबुक नवीकरण', 'reminder.pollution': 'प्रदूषण (हरियो स्टिकर)', 'reminder.servicing': 'नियमित सर्भिसिङ', 'reminder.insurance': 'बीमा नवीकरण', 'reminder.custom': 'अन्य',
     'offline.banner': 'तपाईं अफलाइन हुनुहुन्छ — SMS SOS र सुरक्षित ग्यारेज सूची उपलब्ध छ।', 'offline.open': 'अफलाइन मोड खोल्नुहोस्',
     ...siteNe,
+    ...garageJobs.ne,
+    ...garageAccount.ne,
+    ...traveler.ne,
+    ...adminMain.ne,
+    ...common.ne,
     'req.offers': 'प्रस्तावहरू', 'req.accept': 'स्वीकार', 'req.otpTitle': 'आगमन OTP', 'req.otpHelp': 'मिस्त्री आइपुगेपछि मात्र यो कोड दिनुहोस्।', 'req.pay': 'भुक्तानी', 'req.payEsewa': 'eSewa बाट तिर्नुहोस्', 'req.payCash': 'नगद / QR मिस्त्रीलाई', 'req.review': 'मिस्त्रीलाई मूल्याङ्कन', 'req.chat': 'च्याट',
   },
 };

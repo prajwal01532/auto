@@ -26,31 +26,31 @@ export default function Garages() {
     <>
       <div className="page-head">
         <div>
-          <h1>Garages</h1>
-          <p>Verified garages near you. See their prices and reviews, or chat before you book.</p>
+          <h1>{t('nav.garages')}</h1>
+          <p>{t('tv.garages.sub')}</p>
         </div>
-        <button className="btn ghost sm" onClick={() => setShowMap(!showMap)}><MapPin size={15} />{showMap ? 'Hide map' : 'Show map'}</button>
+        <button className="btn ghost sm" onClick={() => setShowMap(!showMap)}><MapPin size={15} />{showMap ? t('tv.garages.hideMap') : t('tv.garages.showMap')}</button>
       </div>
 
       <div className="card stack mb">
         <div className="picker-search">
           <Search size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search garage or area" aria-label="Search garages" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('tv.garages.searchPh')} aria-label={t('tv.garages.searchLabel')} />
         </div>
         <div className="chips">
-          <button className={`chip ${!spec ? 'on' : ''}`} onClick={() => setSpec('')}>All</button>
+          <button className={`chip ${!spec ? 'on' : ''}`} onClick={() => setSpec('')}>{t('tv.garages.all')}</button>
           {SPECIALIZATIONS.map((s) => <button key={s} className={`chip ${spec === s ? 'on' : ''}`} onClick={() => setSpec(spec === s ? '' : s)}>{t(`spec.${s}`)}</button>)}
         </div>
         {showMap && center && (
           <MapView center={center} zoom={12} fit markers={[
-            ...(position ? [{ id: 'me', ...position, icon: 'me', popup: 'You' }] : []),
+            ...(position ? [{ id: 'me', ...position, icon: 'me', popup: t('tv.you') }] : []),
             ...garages.map((g) => ({ id: g._id, ...toLatLng(g.location), icon: g.isOnline ? 'garage' : 'garageOff', popup: <Link to={`/app/garages/${g._id}`}>{g.name} · {g.distanceKm} km</Link> })),
           ]} />
         )}
       </div>
 
       {loading || !center ? <Spinner /> : garages.length === 0 ? (
-        <Empty icon={Store} title="No garages found">{q || spec ? 'Try clearing the search or filter.' : 'No verified garages are listed near you yet.'}</Empty>
+        <Empty icon={Store} title={t('tv.garages.empty')}>{q || spec ? t('tv.garages.clearFilter') : t('tv.garages.noneNear')}</Empty>
       ) : (
         <div className="garage-list">
           {garages.map((g) => (
@@ -61,11 +61,11 @@ export default function Garages() {
                   <b>{g.name}</b>
                   <small><Stars value={g.rating} count={g.ratingCount} /></small>
                 </div>
-                <span className={`badge ${g.isOnline ? 'ok' : ''}`}>{g.isOnline ? 'Online' : 'Offline'}</span>
+                <span className={`badge ${g.isOnline ? 'ok' : ''}`}>{g.isOnline ? t('tv.online') : t('tv.offline')}</span>
               </div>
               <div className="garage-meta">
                 <span><MapPin size={14} />{g.distanceKm} km{g.address && ` · ${g.address}`}</span>
-                <span><Tags size={14} />{g.priceItems ? `${g.priceItems} listed prices` : 'No price list yet'}</span>
+                <span><Tags size={14} />{g.priceItems ? t('tv.garages.listed').replace('{n}', g.priceItems) : t('tv.noPriceList')}</span>
               </div>
               <div className="chips">{g.specializations?.map((s) => <span key={s} className="chip static">{t(`spec.${s}`)}</span>)}</div>
             </Link>

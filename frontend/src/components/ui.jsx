@@ -1,7 +1,10 @@
 import { Inbox, X } from 'lucide-react';
 import { useI18n } from '../context/I18nContext';
 
-export const Spinner = () => <div className="spinner" role="status" aria-label="Loading" />;
+export function Spinner() {
+  const { t } = useI18n();
+  return <div className="spinner" role="status" aria-label={t('loading')} />;
+}
 
 /** icon: a lucide component. Falls back to an inbox glyph. */
 export function Empty({ icon: Icon = Inbox, title, children }) {
@@ -22,8 +25,10 @@ const STATUS_TONE = {
 
 export function StatusBadge({ status }) {
   const { t } = useI18n();
-  const label = t(`status.${status}`);
-  return <span className={`badge ${STATUS_TONE[status] ?? ''}`}>{label.startsWith('status.') ? status.replace(/_/g, ' ') : label}</span>;
+  // request statuses live under status.*, payment/KYC/offer statuses under cx.status.*
+  let label = t(`status.${status}`);
+  if (label.startsWith('status.')) label = t(`cx.status.${status}`);
+  return <span className={`badge ${STATUS_TONE[status] ?? ''}`}>{label.startsWith('cx.status.') ? String(status).replace(/_/g, ' ') : label}</span>;
 }
 
 export function Stat({ label, value, sub }) {
@@ -37,12 +42,13 @@ export function Stat({ label, value, sub }) {
 }
 
 export function Modal({ title, onClose, children }) {
+  const { t } = useI18n();
   return (
     <div className="modal-backdrop" onClick={onClose} role="presentation">
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
         <div className="row between mb">
           <h3 style={{ margin: 0 }}>{title}</h3>
-          <button className="btn ghost sm" onClick={onClose} aria-label="Close"><X size={16} /></button>
+          <button className="btn ghost sm" onClick={onClose} aria-label={t('close')}><X size={16} /></button>
         </div>
         {children}
       </div>
@@ -51,17 +57,19 @@ export function Modal({ title, onClose, children }) {
 }
 
 export function Stars({ value = 0, count }) {
+  const { t } = useI18n();
   return (
     <span title={`${value} / 5`}>
-      <span style={{ color: '#f59e0b' }}>★</span> {value ? Number(value).toFixed(1) : 'New'}
+      <span style={{ color: '#f59e0b' }}>★</span> {value ? Number(value).toFixed(1) : t('cx.ui.new')}
       {count ? <small> ({count})</small> : null}
     </span>
   );
 }
 
 export function BarChart({ data, valueKey, labelKey = '_id', format = (v) => v }) {
+  const { t } = useI18n();
   const max = Math.max(1, ...data.map((d) => d[valueKey] || 0));
-  if (!data.length) return <Empty title="No data yet" />;
+  if (!data.length) return <Empty title={t('cx.ui.noData')} />;
   return (
     <div className="bar-chart">
       {data.map((d) => (

@@ -46,7 +46,7 @@ export default function PublicNav() {
 
   return (
     <header className="site-nav">
-      <nav className="nav-bar" aria-label="Main">
+      <nav className="nav-bar" aria-label={t('cx.nav.main')}>
         <Link to="/" className="nav-logo" aria-label={t('appName')}><Logo /></Link>
 
         <div className="nav-links">

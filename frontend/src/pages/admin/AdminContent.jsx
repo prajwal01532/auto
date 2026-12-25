@@ -10,13 +10,13 @@ import { groupedKeys, labelFor, placeholdersIn } from '../../lib/contentGroups';
 import { dictionaries } from '../../lib/i18n';
 
 const SECTIONS = [
-  ['slider', 'Slider pictures in the top banner'],
-  ['strip', 'Quick look (four animated cards)'],
-  ['how', 'How it works (circle)'],
-  ['features', 'Features slider'],
-  ['why', 'Why Sahayog (picture + points)'],
-  ['doorstep', 'Doorstep services (car picture)'],
-  ['garages', 'For garages (dashboard + plans)'],
+  ['slider', 'ad.content.sec.slider'],
+  ['strip', 'ad.content.sec.strip'],
+  ['how', 'ad.content.sec.how'],
+  ['features', 'ad.content.sec.features'],
+  ['why', 'ad.content.sec.why'],
+  ['doorstep', 'ad.content.sec.doorstep'],
+  ['garages', 'ad.content.sec.garages'],
 ];
 const DEFAULT_SECTIONS = Object.fromEntries(SECTIONS.map(([k]) => [k, true]));
 const GROUPS = groupedKeys();
@@ -37,6 +37,7 @@ function Toggle({ checked, onChange, label }) {
 }
 
 function TextRow({ k, value, onChange }) {
+  const { t } = useI18n();
   const def = { en: dictionaries.en[k] ?? '', ne: dictionaries.ne[k] ?? '' };
   const edited = Boolean(value?.en || value?.ne);
   const long = Math.max(def.en.length, def.ne.length) > 60;
@@ -47,28 +48,28 @@ function TextRow({ k, value, onChange }) {
     <div className={`cms-row${edited ? ' edited' : ''}`}>
       <div className="cms-label">
         <b>{labelFor(k)}</b>
-        {edited && <span className="cms-badge">Changed</span>}
+        {edited && <span className="cms-badge">{t('ad.content.changed')}</span>}
         {edited && (
-          <button type="button" className="cms-reset" onClick={() => onChange(k, { en: '', ne: '' })} title="Go back to the built-in text">
-            <RotateCcw size={14} /> Reset
+          <button type="button" className="cms-reset" onClick={() => onChange(k, { en: '', ne: '' })} title={t('ad.content.resetTitle')}>
+            <RotateCcw size={14} /> {t('ad.content.reset')}
           </button>
         )}
       </div>
       <div className="cms-inputs">
-        <label className="field">English
+        <label className="field">{t('ad.content.english')}
           <Field rows={long ? 3 : undefined} maxLength={MAX} value={value?.en || ''} placeholder={def.en} onChange={set('en')} />
         </label>
-        <label className="field">नेपाली (Nepali)
+        <label className="field">{t('ad.content.nepaliField')}
           <Field rows={long ? 3 : undefined} maxLength={MAX} lang="ne" value={value?.ne || ''} placeholder={def.ne || def.en} onChange={set('ne')} />
         </label>
       </div>
-      {needs.length > 0 && <small className="cms-hint">Keep {needs.join(' and ')} in the text: the website puts the number there.</small>}
+      {needs.length > 0 && <small className="cms-hint">{t('ad.content.keepHint').replace('{fields}', needs.join(t('ad.and')))}</small>}
     </div>
   );
 }
 
 export default function AdminContent() {
-  const { applyContent } = useI18n();
+  const { t, applyContent } = useI18n();
   const { data, error, reload } = useApi('/content');
   const [saved, setSaved] = useState(null);
   const [texts, setTexts] = useState({});
@@ -114,9 +115,9 @@ export default function AdminContent() {
   if (error && !saved) {
     return (
       <div className="card empty">
-        <h3>Could not load the website content</h3>
+        <h3>{t('ad.content.loadError')}</h3>
         <p className="muted">{error}</p>
-        <button type="button" className="btn primary" onClick={reload}>Try again</button>
+        <button type="button" className="btn primary" onClick={reload}>{t('ad.content.tryAgain')}</button>
       </div>
     );
   }
@@ -130,12 +131,12 @@ export default function AdminContent() {
     for (const [k, v] of Object.entries(draft.texts)) {
       for (const lng of ['en', 'ne']) {
         const missing = v[lng] && placeholdersIn(dictionaries.en[k]).filter((p) => !v[lng].includes(p));
-        if (missing && missing.length) return toast.error(`“${labelFor(k)}” (${lng === 'en' ? 'English' : 'Nepali'}) must keep ${missing.join(' and ')}`);
+        if (missing && missing.length) return toast.error(t('ad.content.mustKeep').replace('{label}', labelFor(k)).replace('{lang}', lng === 'en' ? t('ad.content.english') : t('ad.content.nepali')).replace('{fields}', missing.join(t('ad.and'))));
       }
     }
     for (const key of ['howSeconds', 'featuresSeconds', 'doorstepSeconds']) {
       const v = Number(autoplay[key]);
-      if (!Number.isFinite(v) || v < 2 || v > 20) return toast.error('Slider speed must be between 2 and 20 seconds');
+      if (!Number.isFinite(v) || v < 2 || v > 20) return toast.error(t('ad.content.speedRange'));
     }
     setBusy(true);
     try {
@@ -147,7 +148,7 @@ export default function AdminContent() {
       const res = await api.put('/admin/content', body);
       load(res.content);
       applyContent(res.content); // the live site (this tab included) uses it straight away
-      toast.success('Website updated');
+      toast.success(t('ad.content.updated'));
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -158,7 +159,7 @@ export default function AdminContent() {
   const discard = () => { setTexts(saved.texts); setSections(saved.sections); setAutoplay(saved.autoplay); };
 
   const uploadImage = async (file) => {
-    if (file && !file.type.startsWith('image/')) return toast.error('Choose an image (JPG, PNG or WebP)');
+    if (file && !file.type.startsWith('image/')) return toast.error(t('ad.chooseImage'));
     setImgBusy(true);
     try {
       const fd = new FormData();
@@ -166,7 +167,7 @@ export default function AdminContent() {
       const res = await api.put('/admin/content/about-image', fd, { timeout: 120000 });
       setAboutImage(res.content.aboutImage);
       applyContent({ ...res.content });
-      toast.success(file ? 'Picture updated' : 'Picture removed, the built-in one is back');
+      toast.success(file ? t('ad.content.picUpdated') : t('ad.content.picRemoved'));
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -178,66 +179,66 @@ export default function AdminContent() {
     <>
       <div className="page-head">
         <div>
-          <h1>Website content</h1>
-          <p>Change any text on the website in English and Nepali, show or hide home page sections, and set the slider speed. A grey dashed box is empty and shows the built-in text; type in it to replace that text.</p>
+          <h1>{t('ad.content.title')}</h1>
+          <p>{t('ad.content.sub')}</p>
         </div>
         <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
-          <a className="btn" href="/" target="_blank" rel="noreferrer"><ExternalLink size={16} /> View website</a>
-          <button type="button" className="btn primary" onClick={save} disabled={busy || !dirty}><Save size={16} /> {busy ? 'Saving…' : 'Save changes'}</button>
+          <a className="btn" href="/" target="_blank" rel="noreferrer"><ExternalLink size={16} /> {t('ad.content.viewSite')}</a>
+          <button type="button" className="btn primary" onClick={save} disabled={busy || !dirty}><Save size={16} /> {busy ? t('ad.saving') : t('ad.saveChanges')}</button>
         </div>
       </div>
 
       <div className="grid grid-2 mb">
         <div className="card stack">
-          <h3>Home page sections</h3>
-          <p className="muted" style={{ margin: 0 }}>Switch off a section to hide it from the home page. Its menu link is hidden too.</p>
+          <h3>{t('ad.content.sections')}</h3>
+          <p className="muted" style={{ margin: 0 }}>{t('ad.content.sectionsHint')}</p>
           <div className="cms-toggles">
-            {SECTIONS.map(([k, label]) => <Toggle key={k} label={label} checked={sections[k] !== false} onChange={(v) => setSections({ ...sections, [k]: v })} />)}
+            {SECTIONS.map(([k, label]) => <Toggle key={k} label={t(label)} checked={sections[k] !== false} onChange={(v) => setSections({ ...sections, [k]: v })} />)}
           </div>
           <div className="grid grid-2">
-            <label className="field">How it works: seconds per step
+            <label className="field">{t('ad.content.howSeconds')}
               <input type="number" min="2" max="20" step="0.5" value={autoplay.howSeconds} onChange={(e) => setAutoplay({ ...autoplay, howSeconds: e.target.value })} />
             </label>
-            <label className="field">Features: seconds per feature
+            <label className="field">{t('ad.content.featuresSeconds')}
               <input type="number" min="2" max="20" step="0.5" value={autoplay.featuresSeconds} onChange={(e) => setAutoplay({ ...autoplay, featuresSeconds: e.target.value })} />
             </label>
-            <label className="field">Doorstep: seconds per service
+            <label className="field">{t('ad.content.doorstepSeconds')}
               <input type="number" min="2" max="20" step="0.5" value={autoplay.doorstepSeconds} onChange={(e) => setAutoplay({ ...autoplay, doorstepSeconds: e.target.value })} />
             </label>
           </div>
-          <small className="muted">All three play in a loop, all the time.</small>
+          <small className="muted">{t('ad.content.loopHint')}</small>
         </div>
 
         <div className="card stack">
-          <h3>Pictures</h3>
-          <p className="muted" style={{ margin: 0 }}>Picture beside “Why Sahayog”. Without one, the built-in drawing is used.</p>
-          <img className="cms-img" src={aboutImage?.url || '/slides/garage.svg'} alt="Current Why Sahayog picture" />
+          <h3>{t('ad.content.pictures')}</h3>
+          <p className="muted" style={{ margin: 0 }}>{t('ad.content.picturesHint')}</p>
+          <img className="cms-img" src={aboutImage?.url || '/slides/garage.svg'} alt={t('ad.content.picAlt')} />
           <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
             <label className="upload-row" style={{ flex: 1 }}>
-              <ImageUp size={17} /><span>{imgBusy ? 'Uploading…' : aboutImage ? 'Replace picture' : 'Upload picture'}</span>
+              <ImageUp size={17} /><span>{imgBusy ? t('ad.uploading') : aboutImage ? t('ad.content.replacePic') : t('ad.content.uploadPic')}</span>
               <input type="file" accept="image/*" disabled={imgBusy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadImage(f); }} />
             </label>
-            {aboutImage && <button type="button" className="btn" disabled={imgBusy} onClick={() => uploadImage(null)}><Trash2 size={16} /> Remove</button>}
+            {aboutImage && <button type="button" className="btn" disabled={imgBusy} onClick={() => uploadImage(null)}><Trash2 size={16} /> {t('ad.content.remove')}</button>}
           </div>
-          <Link className="btn" to="/admin/slides"><Images size={16} /> Manage the top banner slides</Link>
+          <Link className="btn" to="/admin/slides"><Images size={16} /> {t('ad.content.manageSlides')}</Link>
         </div>
       </div>
 
       <div className="card cms-texts">
         <div className="cms-tools">
-          <h3 style={{ margin: 0 }}>Texts <small className="muted">({changedCount} changed)</small></h3>
-          <label className="cms-search"><Search size={16} /><input type="search" placeholder="Search a text, e.g. “Get roadside help”" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-          <Toggle label="Show only changed" checked={onlyChanged} onChange={setOnlyChanged} />
+          <h3 style={{ margin: 0 }}>{t('ad.content.texts')} <small className="muted">{t('ad.content.changedCount').replace('{n}', changedCount)}</small></h3>
+          <label className="cms-search"><Search size={16} /><input type="search" placeholder={t('ad.content.searchPh')} value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <Toggle label={t('ad.content.onlyChanged')} checked={onlyChanged} onChange={setOnlyChanged} />
         </div>
 
-        {groups.length === 0 && <p className="muted center">Nothing matches your search.</p>}
+        {groups.length === 0 && <p className="muted center">{t('ad.content.noMatch')}</p>}
         {groups.map((g, i) => {
           const changed = g.keys.filter((k) => texts[k]?.en || texts[k]?.ne).length;
           return (
             <details key={g.id} className="cms-group" open={Boolean(q) || onlyChanged || i === 0}>
               <summary>
                 <span><b>{g.title}</b><small>{g.where}</small></span>
-                <span className="cms-count">{changed ? `${changed} changed · ` : ''}{g.keys.length} texts</span>
+                <span className="cms-count">{changed ? t('ad.content.groupChanged').replace('{n}', changed) : ''}{t('ad.content.groupTexts').replace('{n}', g.keys.length)}</span>
               </summary>
               <div className="cms-rows">
                 {g.keys.map((k) => <TextRow key={k} k={k} value={texts[k]} onChange={changeText} />)}
@@ -249,9 +250,9 @@ export default function AdminContent() {
 
       {dirty && (
         <div className="cms-savebar" role="status">
-          <span>You have unsaved changes</span>
-          <button type="button" className="btn" onClick={discard} disabled={busy}>Discard</button>
-          <button type="button" className="btn primary" onClick={save} disabled={busy}><Save size={16} /> {busy ? 'Saving…' : 'Save changes'}</button>
+          <span>{t('ad.content.unsaved')}</span>
+          <button type="button" className="btn" onClick={discard} disabled={busy}>{t('ad.content.discard')}</button>
+          <button type="button" className="btn primary" onClick={save} disabled={busy}><Save size={16} /> {busy ? t('ad.saving') : t('ad.saveChanges')}</button>
         </div>
       )}
     </>

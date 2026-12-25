@@ -23,32 +23,32 @@ export default function AdminHome() {
 
   return (
     <>
-      <div className="page-head"><div><h1>Super Admin Control Center</h1><p>Live highway density, SOS telemetry and platform economics.</p></div></div>
+      <div className="page-head"><div><h1>{t('ad.home.title')}</h1><p>{t('ad.home.sub')}</p></div></div>
       <div className="grid grid-4 mb">
-        <Stat label="Active requests" value={activeCount} sub={s.avgSosResponseMinutes != null ? `Avg SOS response ${s.avgSosResponseMinutes} min` : 'No responses yet'} />
-        <Stat label="Subscribed garages" value={s.garages.activeSubscribed} sub={`${s.garages.verified || 0} verified · ${s.garages.pending || 0} pending KYC`} />
-        <Stat label="Motorists" value={s.users.traveler || 0} sub={`${s.users.garage || 0} garage accounts`} />
-        <Stat label="Platform revenue" value={money(sos.commission + door.commission + s.revenue.subscriptions.total)} sub={`GMV ${money(sos.gmv + door.gmv)}`} />
+        <Stat label={t('ad.home.activeRequests')} value={activeCount} sub={s.avgSosResponseMinutes != null ? t('ad.home.avgSos').replace('{n}', s.avgSosResponseMinutes) : t('ad.home.noResponses')} />
+        <Stat label={t('ad.home.subscribed')} value={s.garages.activeSubscribed} sub={t('ad.home.garageKyc').replace('{verified}', s.garages.verified || 0).replace('{pending}', s.garages.pending || 0)} />
+        <Stat label={t('ad.home.motorists')} value={s.users.traveler || 0} sub={t('ad.home.garageAccounts').replace('{n}', s.users.garage || 0)} />
+        <Stat label={t('ad.home.revenue')} value={money(sos.commission + door.commission + s.revenue.subscriptions.total)} sub={t('ad.home.gmv').replace('{amount}', money(sos.gmv + door.gmv))} />
       </div>
       <div className="grid grid-3 mb">
-        <Stat label="SOS commissions" value={money(sos.commission)} sub={`${sos.jobs} completed rescues`} />
-        <Stat label="Doorstep commissions" value={money(door.commission)} sub={`${door.jobs} completed bookings`} />
-        <Stat label="SaaS subscriptions" value={money(s.revenue.subscriptions.total)} sub={`${s.revenue.subscriptions.count} payments`} />
+        <Stat label={t('ad.home.sosComm')} value={money(sos.commission)} sub={t('ad.home.rescues').replace('{n}', sos.jobs)} />
+        <Stat label={t('ad.home.doorComm')} value={money(door.commission)} sub={t('ad.home.bookings').replace('{n}', door.jobs)} />
+        <Stat label={t('ad.home.saas')} value={money(s.revenue.subscriptions.total)} sub={t('ad.home.payments').replace('{n}', s.revenue.subscriptions.count)} />
       </div>
-      {(s.garages.pending || 0) > 0 && <div className="banner warn mb"><span className="msg"><ShieldCheck size={18} className="icon-inline" /><span>{s.garages.pending} garage(s) waiting for KYC review.</span></span><Link className="btn sm primary" to="/admin/garages?status=pending">Review now</Link></div>}
+      {(s.garages.pending || 0) > 0 && <div className="banner warn mb"><span className="msg"><ShieldCheck size={18} className="icon-inline" /><span>{t('ad.home.kycWaiting').replace('{n}', s.garages.pending)}</span></span><Link className="btn sm primary" to="/admin/garages?status=pending">{t('ad.home.reviewNow')}</Link></div>}
 
       <div className="split mb">
         <div className="card">
-          <div className="card-title"><h3><MapIcon size={18} />Live SOS telemetry</h3><span className="row"><span className="badge danger">● SOS</span><span className="badge">● Doorstep</span><span className="badge brand">● Garage</span></span></div>
+          <div className="card-title"><h3><MapIcon size={18} />{t('ad.home.telemetry')}</h3><span className="row"><span className="badge danger">● {t('ad.kind.sos')}</span><span className="badge">● {t('ad.kind.doorstep')}</span><span className="badge brand">● {t('ad.garage')}</span></span></div>
           <MapView className="tall" center={{ lat: 27.9, lng: 84.6 }} zoom={8} follow={false} markers={[
-            ...garages.map((g) => ({ id: g._id, ...toLatLng(g.location), icon: g.isOnline ? 'garage' : 'garageOff', popup: <><b>{g.name}</b><br />★ {g.rating || 'New'} · {g.isOnline ? 'Online' : 'Offline'}</> })),
+            ...garages.map((g) => ({ id: g._id, ...toLatLng(g.location), icon: g.isOnline ? 'garage' : 'garageOff', popup: <><b>{g.name}</b><br />★ {g.rating || t('ad.home.new')} · {g.isOnline ? t('ad.home.online') : t('ad.home.offline')}</> })),
             ...active.map((r) => ({ id: r._id, ...toLatLng(r.location), icon: r.kind === 'sos' ? 'sos' : 'doorstep', popup: <><b>{r.kind === 'sos' ? t(`issue.${r.issueType}`) : t(`service.${r.serviceCategory}`)}</b><br />{t(`status.${r.status}`)} · {timeAgo(r.createdAt)}<br />{r.garage?.name}</> })),
           ]} />
         </div>
         <div className="stack">
           <div className="card">
-            <h3>Breakdown hotspots (30 days)</h3>
-            {s.issueBreakdown.length === 0 ? <small className="muted">No SOS yet</small> : s.issueBreakdown.map((r) => (
+            <h3>{t('ad.home.hotspots')}</h3>
+            {s.issueBreakdown.length === 0 ? <small className="muted">{t('ad.home.noSos')}</small> : s.issueBreakdown.map((r) => (
               <div key={r._id} style={{ marginBottom: 8 }}>
                 <div className="row between"><small>{t(`issue.${r._id}`)}</small><small>{r.count}</small></div>
                 <div style={{ background: 'var(--soft)', borderRadius: 4, height: 8 }}><div style={{ width: `${(r.count / totalIssues) * 100}%`, background: 'var(--sos)', height: 8, borderRadius: 4 }} /></div>
@@ -56,17 +56,17 @@ export default function AdminHome() {
             ))}
           </div>
           <div className="card">
-            <h3>Requests per day</h3>
+            <h3>{t('ad.home.perDay')}</h3>
             <BarChart data={s.daily.map((d) => ({ ...d, total: d.sos + d.doorstep }))} valueKey="total" />
           </div>
         </div>
       </div>
 
       <div className="card">
-        <div className="card-title"><h3>Active requests</h3><Link to="/admin/requests">All requests →</Link></div>
-        {active.length === 0 ? <small className="muted">Nothing active right now.</small> : (
+        <div className="card-title"><h3>{t('ad.home.activeRequests')}</h3><Link to="/admin/requests">{t('ad.home.allRequests')}</Link></div>
+        {active.length === 0 ? <small className="muted">{t('ad.home.nothingActive')}</small> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>Type</th><th>Landmark</th><th>Garage</th><th>Age</th><th>Status</th></tr></thead>
+            <thead><tr><th>{t('ad.home.th.type')}</th><th>{t('ad.home.th.landmark')}</th><th>{t('ad.garage')}</th><th>{t('ad.home.th.age')}</th><th>{t('ad.status')}</th></tr></thead>
             <tbody>{active.map((r) => (
               <tr key={r._id}><td><span className="ic">{r.kind === 'sos' ? <Siren size={16} /> : <CalendarClock size={16} />}{r.kind === 'sos' ? t(`issue.${r.issueType}`) : t(`service.${r.serviceCategory}`)}</span></td><td>{r.landmark || '—'}</td><td>{r.garage?.name || '—'}</td><td>{timeAgo(r.createdAt)}</td><td><StatusBadge status={r.status} /></td></tr>
             ))}</tbody>

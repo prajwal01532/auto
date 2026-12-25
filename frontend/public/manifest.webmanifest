@@ -4,8 +4,8 @@
   "description": "Roadside rescue and doorstep auto-care across Nepal.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#17110b",
+  "theme_color": "#17110b",
   "icons": [
     {
       "src": "/icon-192.png",
