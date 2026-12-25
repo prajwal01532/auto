@@ -31,6 +31,7 @@ const siteContentSchema = new mongoose.Schema(
     autoplay: {
       howSeconds: { type: Number, default: 4, min: 2, max: 20 },
       featuresSeconds: { type: Number, default: 5, min: 2, max: 20 },
+      doorstepSeconds: { type: Number, default: 4.5, min: 2, max: 20 },
     },
     aboutImage: { url: String, publicId: String },
   },

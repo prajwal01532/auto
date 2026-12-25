@@ -6,14 +6,17 @@ export const GROUPS = [
   { id: 'brand', title: 'Brand & top navigation bar', where: 'Every public page', match: (k) => ['appName', 'tagline', 'login', 'theme.toggle'].includes(k) || /^lang\./.test(k) || /^nav\.(how|features|doorstepCare|forGarages|menuOpen|menuClose)$/.test(k) },
   { id: 'hero', title: 'Home · Top banner', where: 'First block of the home page', match: (k) => /^(hero|trust)\./.test(k) },
   { id: 'slides', title: 'Home · Built-in slider texts', where: 'Used only while no slides are uploaded in Slides', match: (k) => /^slide\./.test(k) },
-  { id: 'strip', title: 'Home · Four highlight cards', where: 'Row of four cards under the banner', match: (k) => /^strip\./.test(k) },
+  { id: 'strip', title: 'Home · Quick look', where: 'Four animated cards under the banner', match: (k) => /^(strip|quick)\./.test(k) },
   { id: 'how', title: 'Home · How it works', where: 'Circle with five steps', match: (k) => /^how\./.test(k) || /^step(\d|\.)/.test(k) },
   { id: 'features', title: 'Home · Features slider', where: 'Six features with animations', match: (k) => /^(features|fs)\./.test(k) || /^f\d\./.test(k) },
   { id: 'why', title: 'Home · Why Sahayog', where: 'Picture with three ticked points and a quote', match: (k) => /^why\./.test(k) },
-  { id: 'doorstep', title: 'Home · Doorstep services', where: 'Four service cards (also used in the app)', match: (k) => /^(door|service)\./.test(k) },
+  { id: 'doorstep', title: 'Home · Doorstep services', where: 'Car picture with four services (service names are also used in the app)', match: (k) => /^(door|service|part)\./.test(k) },
   { id: 'garages', title: 'Home · For garages', where: 'Last block, with plan prices', match: (k) => /^(garages|plan)\./.test(k) },
   { id: 'auth', title: 'Login, sign up & admin login', where: 'Login pages', match: (k) => /^(auth|admin)\./.test(k) },
   { id: 'footer', title: 'Footer & “page not found”', where: 'Bottom of every page', match: (k) => /^(footer|notFound)\./.test(k) },
+  { id: 'progress', title: 'App · Request progress tracker', where: 'Steps shown on every request and job', match: (k) => /^prog\./.test(k) },
+  { id: 'booking', title: 'App · Service booking page', where: 'Traveller “Service” page', match: (k) => /^book\./.test(k) },
+  { id: 'glovebox', title: 'App · Reminders', where: 'Traveller “Reminders” page', match: (k) => /^glove\./.test(k) },
   { id: 'appnav', title: 'App menu (after login)', where: 'Top bar for travellers, garages and admins', match: (k) => /^nav\./.test(k) },
   { id: 'sos', title: 'App · SOS, requests & statuses', where: 'Traveller and garage screens', match: (k) => /^(sos|req|issue|status)\./.test(k) },
   { id: 'app', title: 'App · Vehicles, reminders & offline', where: 'Traveller screens', match: (k) => /^(vehicle|spec|reminder|offline)\./.test(k) },
@@ -43,7 +46,17 @@ const EXACT = {
   'fs.smsSent': 'Offline animation: SMS sent', 'fs.call': 'Offline animation: call button',
   'why.quote': 'Quote', 'why.cta': 'Button text', 'garages.text': 'Paragraph', 'garages.cta': 'Button text',
   'plan.monthly': 'Monthly plan name', 'plan.annual': 'Annual plan name', 'plan.perMonth': 'Under monthly price', 'plan.perYear': 'Under annual price',
+  'quick.day': 'Clock animation: “day”', 'quick.night': 'Clock animation: “night”', 'quick.kyc': 'Shield animation: badge',
+  'quick.eta': 'Map animation: arrival time', 'quick.paid': 'QR animation: paid badge', 'quick.cash': 'QR animation: word “cash”',
+  'door.pick': 'Hint above the services', 'door.parking': 'Label on the picture', 'door.audit': 'Pre-trip check badge',
+  'door.how1': 'Mini step 1', 'door.how2': 'Mini step 2', 'door.how3': 'Mini step 3',
+  'garages.b1': 'Benefit 1', 'garages.b2': 'Benefit 2', 'garages.b3': 'Benefit 3', 'garages.b4': 'Benefit 4',
+  'garages.ui.dash': 'Dashboard animation: heading', 'garages.ui.verified': 'Dashboard animation: verified badge',
+  'garages.ui.new': 'Dashboard animation: alert title', 'garages.ui.job': 'Dashboard animation: alert details',
+  'garages.ui.send': 'Dashboard animation: button', 'garages.ui.sent': 'Dashboard animation: after sending', 'garages.ui.week': 'Dashboard animation: earnings title',
   'footer.place': 'Place', 'footer.admin': 'Admin link', 'footer.credit': 'Credit text before the name',
+  'footer.explore': 'Heading above the page links', 'footer.account': 'Heading above the account links', 'footer.signin': 'Login link text',
+  'footer.badge.sos': 'Badge 1 (SOS)', 'footer.badge.verified': 'Badge 2 (garages)', 'footer.badge.pay': 'Badge 3 (payment)',
   'notFound.title': 'Page not found: heading', 'notFound.home': 'Page not found: button',
 };
 
@@ -64,6 +77,9 @@ export function labelFor(key) {
   if ((m = key.match(/^service\.(\w+)\.desc$/))) return `${dictionaries.en[`service.${m[1]}`] || humanize(m[1])} · Description`;
   if ((m = key.match(/^service\.(\w+)$/))) return `${dictionaries.en[key]} · Name`;
   if ((m = key.match(/^(issue|status|vehicle|spec|reminder)\.(\w+)$/))) return `${humanize(m[1])}: ${dictionaries.en[key] || humanize(m[2])}`;
+  if ((m = key.match(/^prog\.([tg])\.(\w+)$/))) return `${m[1] === 't' ? 'Traveller' : 'Garage'} hint when: ${dictionaries.en[`status.${m[2]}`] || humanize(m[2])}`;
+  if ((m = key.match(/^prog\.(\w+)$/)) && m[1] !== 'counter' && m[1] !== 'next') return `Step name: ${dictionaries.en[key]}`;
+  if ((m = key.match(/^part\.(\w+)$/))) return `Car label: ${dictionaries.en[key]}`;
   if ((m = key.match(/^nav\.(\w+)$/))) return `Menu item: ${dictionaries.en[key] || humanize(m[1])}`;
   const last = key.split('.').pop();
   if (FIELD[last]) return FIELD[last];

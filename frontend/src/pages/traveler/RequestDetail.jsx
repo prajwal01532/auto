@@ -6,6 +6,7 @@ import Chat from '../../components/Chat';
 import InvoiceView from '../../components/InvoiceView';
 import MapView, { toLatLng } from '../../components/MapView';
 import QrPay from '../../components/QrPay';
+import RequestProgress from '../../components/RequestProgress';
 import { Empty, Spinner, Stars, StatusBadge } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
 import { useRequestRoom, useSocketEvent } from '../../hooks/useSocketEvent';
@@ -139,6 +140,8 @@ export default function RequestDetail() {
           {['awaiting_payment', 'open', 'assigned', 'en_route'].includes(r.status) && <button className="btn danger sm" onClick={cancel}>{t('cancel')}</button>}
         </div>
       </div>
+
+      <RequestProgress request={r} role="traveler" />
 
       <div className="split">
         <div className="stack">

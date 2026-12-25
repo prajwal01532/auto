@@ -18,6 +18,7 @@ export const contentSchema = z
     autoplay: z.object({
       howSeconds: z.number().min(2, 'Autoplay must be at least 2 seconds').max(20, 'Autoplay can be at most 20 seconds'),
       featuresSeconds: z.number().min(2, 'Autoplay must be at least 2 seconds').max(20, 'Autoplay can be at most 20 seconds'),
+      doorstepSeconds: z.number().min(2, 'Autoplay must be at least 2 seconds').max(20, 'Autoplay can be at most 20 seconds'),
     }).partial(),
   })
   .partial();

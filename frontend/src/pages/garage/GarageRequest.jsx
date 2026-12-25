@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import Chat from '../../components/Chat';
 import InvoiceView from '../../components/InvoiceView';
 import MapView, { toLatLng } from '../../components/MapView';
+import RequestProgress from '../../components/RequestProgress';
 import { Spinner, StatusBadge } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
@@ -227,6 +228,8 @@ export default function GarageRequest() {
         </div>
         <StatusBadge status={r.status} />
       </div>
+
+      {(isMine || r.status === 'open') && <RequestProgress request={r} role="garage" />}
 
       <div className="split">
         <div className="stack">

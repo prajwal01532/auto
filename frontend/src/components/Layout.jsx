@@ -103,7 +103,7 @@ export default function Layout() {
         </nav>
       )}
       {user?.role === 'garage' && <GarageAlerts />}
-      <main className={`container ${fullBleed ? 'full' : ''}`}><Outlet />{!fullBleed && <SiteFooter />}</main>
+      <main className={`container ${fullBleed ? 'full' : 'has-footer'}`}>{fullBleed ? <Outlet /> : <><div className="page-body"><Outlet /></div><SiteFooter compact /></>}</main>
       {user?.role !== 'admin' && <nav className="bottom-nav" aria-label="Main">
         {items.filter((i) => i.mobile !== false).map(({ to, label, icon: Icon, end, chats }) => (
           <NavLink key={to} to={to} end={end}><span className="nav-ic"><Icon size={21} />{chats && <Badge n={unread} />}</span><span>{t(label)}</span></NavLink>

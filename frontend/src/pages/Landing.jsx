@@ -1,24 +1,19 @@
-import { ArrowRight, BadgeCheck, Clock, KeyRound, Navigation, QrCode, ShieldCheck, Siren } from 'lucide-react';
+import { ArrowRight, BadgeCheck, KeyRound, QrCode, ShieldCheck, Siren } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import SiteFooter from '../components/SiteFooter';
 import HowItWorks from '../components/HowItWorks';
 import FeatureSlider from '../components/FeatureSlider';
+import QuickLook from '../components/QuickLook';
+import DoorstepShowcase from '../components/DoorstepShowcase';
+import GarageShowcase from '../components/GarageShowcase';
 import Slider from '../components/Slider';
 import { homeFor, useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useApi } from '../hooks/useApi';
-import { DOORSTEP_SERVICES } from '../lib/constants';
 import { DEFAULT_SLIDES } from '../lib/defaultSlides';
 import { money } from '../lib/format';
-
-const STRIP = [
-  { Icon: Clock, k: 'sos' },
-  { Icon: BadgeCheck, k: 'verified' },
-  { Icon: Navigation, k: 'track' },
-  { Icon: QrCode, k: 'pay' },
-];
 
 
 export default function Landing() {
@@ -77,14 +72,16 @@ export default function Landing() {
         </div>
       </section>
 
-      {show.strip && <div className="strip">
-        {STRIP.map(({ Icon, k }) => (
-          <div key={k} className="strip-card">
-            <span className="ico"><Icon size={22} /></span>
-            <span><b>{t(`strip.${k}.t`)}</b><small>{t(`strip.${k}.s`)}</small></span>
+      {show.strip && <section className="section" id="quick-look">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">{t('quick.eyebrow')}</div>
+            <h2>{t('quick.title')}</h2>
           </div>
-        ))}
-      </div>}
+          <p className="muted">{t('quick.sub')}</p>
+        </div>
+        <QuickLook />
+      </section>}
 
       {show.how && <section className="section" id="how">
         <div className="section-head">
@@ -128,34 +125,11 @@ export default function Landing() {
           </div>
           <p className="muted">{t('door.sub')}</p>
         </div>
-        <div className="grid grid-4">
-          {DOORSTEP_SERVICES.map(({ key: k, Icon }) => (
-            <div key={k} className="card feature">
-              <div className="ico"><Icon size={22} /></div>
-              <h3>{t(`service.${k}`)}</h3>
-              <p className="muted" style={{ margin: 0 }}>{t(`service.${k}.desc`)}</p>
-            </div>
-          ))}
-        </div>
+        <DoorstepShowcase seconds={site.autoplay.doorstepSeconds} />
       </section>}
 
       {show.garages && <section className="section" id="garages">
-        <div className="card tint">
-          <div className="split even">
-            <div>
-              <div className="eyebrow">{t('garages.eyebrow')}</div>
-              <h2>{t('garages.title')}</h2>
-              <p>{t('garages.text')}</p>
-              <Link className="btn primary" to="/login?role=garage">{t('garages.cta')}</Link>
-            </div>
-            {s && (
-              <div className="grid grid-2">
-                <div className="card"><small>{t('plan.monthly')}</small><div className="price">{money(s.monthlyPlanPrice, s.currency)}</div><small>{t('plan.perMonth')}</small></div>
-                <div className="card"><small>{t('plan.annual')}</small><div className="price">{money(s.annualPlanPrice, s.currency)}</div><small>{t('plan.perYear')}</small></div>
-              </div>
-            )}
-          </div>
-        </div>
+        <GarageShowcase settings={s} />
       </section>}
 
       <SiteFooter />

@@ -7,7 +7,7 @@ const I18nContext = createContext(null);
 // Used until the admin's content has loaded, or if it cannot be loaded: the site always works with the built-in texts.
 const DEFAULT_SITE = {
   sections: { slider: true, strip: true, how: true, features: true, why: true, doorstep: true, garages: true },
-  autoplay: { howSeconds: 4, featuresSeconds: 5 },
+  autoplay: { howSeconds: 4, featuresSeconds: 5, doorstepSeconds: 4.5 },
   aboutImage: null,
 };
 
@@ -30,6 +30,7 @@ function toSite(content) {
     autoplay: {
       howSeconds: seconds(content?.autoplay?.howSeconds, DEFAULT_SITE.autoplay.howSeconds),
       featuresSeconds: seconds(content?.autoplay?.featuresSeconds, DEFAULT_SITE.autoplay.featuresSeconds),
+      doorstepSeconds: seconds(content?.autoplay?.doorstepSeconds, DEFAULT_SITE.autoplay.doorstepSeconds),
     },
     aboutImage: content?.aboutImage?.url ? content.aboutImage : null,
   };

@@ -1,4 +1,4 @@
-import { AlertTriangle, LocateFixed, MapPin, SlidersHorizontal, Siren, WifiOff } from 'lucide-react';
+import { AlertTriangle, CreditCard, LocateFixed, MapPin, Navigation, Radio, SlidersHorizontal, Siren, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
@@ -150,6 +150,13 @@ export default function SosHome() {
         <button className={`cta ${ready ? 'pulse' : ''}`} disabled={sending || !ready} onClick={send}>
           <Siren size={20} /> {sending ? 'Please wait…' : ctaLabel}
         </button>
+
+        {/* what happens after tapping the button */}
+        <ol className="sos-next" aria-label={t('prog.next')}>
+          {[['pay', CreditCard], ['offers', Radio], ['way', Navigation]].map(([k, Icon], i) => (
+            <li key={k}><span className="ico"><Icon size={14} /></span><span><small>{i + 1}</small> {t(`prog.${k}`)}</span></li>
+          ))}
+        </ol>
 
         <div className="row between">
           <button className="link-btn ic" onClick={() => setShowMore(true)}><SlidersHorizontal size={15} /> Add details</button>

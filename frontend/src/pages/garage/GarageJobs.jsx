@@ -1,6 +1,7 @@
 import { CalendarClock, Siren, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import RequestProgress from '../../components/RequestProgress';
 import { Empty, Spinner, StatusBadge } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
 import { useApi } from '../../hooks/useApi';
@@ -27,7 +28,7 @@ export default function GarageJobs() {
                     <td><Link className="ic" to={`/garage/requests/${j._id}`}>{j.kind === 'sos' ? <Siren size={16} className="icon-inline" /> : <CalendarClock size={16} className="icon-inline" />} {j.kind === 'sos' ? t(`issue.${j.issueType}`) : t(`service.${j.serviceCategory}`)}</Link></td>
                     <td>{j.traveler?.name || j.traveler?.phone}</td>
                     <td>{dateTime(j.createdAt)}</td>
-                    <td><StatusBadge status={j.status} /></td>
+                    <td><StatusBadge status={j.status} /><RequestProgress request={j} role="garage" compact /></td>
                     <td className="num">{j.invoice?.total ? money(j.invoice.total) : '—'}</td>
                     <td className="num">{j.invoice?.garageEarning ? money(j.invoice.garageEarning) : '—'}</td>
                   </tr>

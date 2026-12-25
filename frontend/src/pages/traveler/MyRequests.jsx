@@ -1,5 +1,6 @@
 import { CalendarClock, ChevronRight, Siren } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import RequestProgress from '../../components/RequestProgress';
 import { Empty, Spinner, StatusBadge } from '../../components/ui';
 import { useI18n } from '../../context/I18nContext';
 import { useApi } from '../../hooks/useApi';
@@ -26,6 +27,7 @@ export default function MyRequests() {
                 <div className="grow">
                   <div className="title">{r.kind === 'sos' ? t(`issue.${r.issueType}`) : t(`service.${r.serviceCategory}`)}</div>
                   <small>{dateTime(r.createdAt)}{r.garage && ` · ${r.garage.name}`}{r.landmark && ` · ${r.landmark}`}</small>
+                  <RequestProgress request={r} compact />
                 </div>
                 {r.invoice?.total ? <b>{money(r.invoice.total, r.invoice.currency)}</b> : null}
                 <StatusBadge status={r.status} />

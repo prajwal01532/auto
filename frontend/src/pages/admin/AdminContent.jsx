@@ -11,12 +11,12 @@ import { dictionaries } from '../../lib/i18n';
 
 const SECTIONS = [
   ['slider', 'Slider pictures in the top banner'],
-  ['strip', 'Four highlight cards'],
+  ['strip', 'Quick look (four animated cards)'],
   ['how', 'How it works (circle)'],
   ['features', 'Features slider'],
   ['why', 'Why Sahayog (picture + points)'],
-  ['doorstep', 'Doorstep services'],
-  ['garages', 'For garages (plans)'],
+  ['doorstep', 'Doorstep services (car picture)'],
+  ['garages', 'For garages (dashboard + plans)'],
 ];
 const DEFAULT_SECTIONS = Object.fromEntries(SECTIONS.map(([k]) => [k, true]));
 const GROUPS = groupedKeys();
@@ -73,7 +73,7 @@ export default function AdminContent() {
   const [saved, setSaved] = useState(null);
   const [texts, setTexts] = useState({});
   const [sections, setSections] = useState(DEFAULT_SECTIONS);
-  const [autoplay, setAutoplay] = useState({ howSeconds: 4, featuresSeconds: 5 });
+  const [autoplay, setAutoplay] = useState({ howSeconds: 4, featuresSeconds: 5, doorstepSeconds: 4.5 });
   const [query, setQuery] = useState('');
   const [onlyChanged, setOnlyChanged] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -81,7 +81,7 @@ export default function AdminContent() {
   const [aboutImage, setAboutImage] = useState(null);
 
   const load = (c) => {
-    const state = { texts: toMap(c?.entries), sections: { ...DEFAULT_SECTIONS, ...(c?.sections || {}) }, autoplay: { howSeconds: c?.autoplay?.howSeconds ?? 4, featuresSeconds: c?.autoplay?.featuresSeconds ?? 5 } };
+    const state = { texts: toMap(c?.entries), sections: { ...DEFAULT_SECTIONS, ...(c?.sections || {}) }, autoplay: { howSeconds: c?.autoplay?.howSeconds ?? 4, featuresSeconds: c?.autoplay?.featuresSeconds ?? 5, doorstepSeconds: c?.autoplay?.doorstepSeconds ?? 4.5 } };
     setSaved(state);
     setTexts(state.texts);
     setSections(state.sections);
@@ -90,7 +90,7 @@ export default function AdminContent() {
   };
   useEffect(() => { if (data) load(data.content); }, [data]);
 
-  const draft = { texts: clean(texts), sections, autoplay: { howSeconds: Number(autoplay.howSeconds), featuresSeconds: Number(autoplay.featuresSeconds) } };
+  const draft = { texts: clean(texts), sections, autoplay: { howSeconds: Number(autoplay.howSeconds), featuresSeconds: Number(autoplay.featuresSeconds), doorstepSeconds: Number(autoplay.doorstepSeconds) } };
   const dirty = saved && !same(draft, { ...saved, texts: clean(saved.texts) });
 
   // warn before closing the tab with unsaved changes
@@ -133,7 +133,7 @@ export default function AdminContent() {
         if (missing && missing.length) return toast.error(`“${labelFor(k)}” (${lng === 'en' ? 'English' : 'Nepali'}) must keep ${missing.join(' and ')}`);
       }
     }
-    for (const key of ['howSeconds', 'featuresSeconds']) {
+    for (const key of ['howSeconds', 'featuresSeconds', 'doorstepSeconds']) {
       const v = Number(autoplay[key]);
       if (!Number.isFinite(v) || v < 2 || v > 20) return toast.error('Slider speed must be between 2 and 20 seconds');
     }
@@ -142,7 +142,7 @@ export default function AdminContent() {
       const body = {
         entries: Object.entries(draft.texts).map(([key, v]) => ({ key, en: v.en, ne: v.ne })),
         sections,
-        autoplay: { howSeconds: Number(autoplay.howSeconds), featuresSeconds: Number(autoplay.featuresSeconds) },
+        autoplay: { howSeconds: Number(autoplay.howSeconds), featuresSeconds: Number(autoplay.featuresSeconds), doorstepSeconds: Number(autoplay.doorstepSeconds) },
       };
       const res = await api.put('/admin/content', body);
       load(res.content);
@@ -201,8 +201,11 @@ export default function AdminContent() {
             <label className="field">Features: seconds per feature
               <input type="number" min="2" max="20" step="0.5" value={autoplay.featuresSeconds} onChange={(e) => setAutoplay({ ...autoplay, featuresSeconds: e.target.value })} />
             </label>
+            <label className="field">Doorstep: seconds per service
+              <input type="number" min="2" max="20" step="0.5" value={autoplay.doorstepSeconds} onChange={(e) => setAutoplay({ ...autoplay, doorstepSeconds: e.target.value })} />
+            </label>
           </div>
-          <small className="muted">Both play in a loop, all the time.</small>
+          <small className="muted">All three play in a loop, all the time.</small>
         </div>
 
         <div className="card stack">
